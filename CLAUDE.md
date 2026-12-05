@@ -2,6 +2,17 @@
 
 This file provides guidance to Claude Code when working with this repository.
 
+## Shared standards (read first)
+
+@../exploring_standards/core.md
+@../exploring_standards/sites/containers.md
+
+These imports load the estate standards from the private `exploring_standards`
+repo, cloned beside this one. If they didn't load (not cloned on this machine),
+run `gh repo clone bradpenney/exploring_standards ../exploring_standards` before
+writing anything. The standards win over older wording in this file; `core.md`
+says which detail file to read for each kind of work (figures: `figures.md`).
+
 ## Repository Overview
 
 **Exploring Containers** teaches containerization as its own topic domain — not a Kubernetes prerequisite, not a single-tool cheat sheet. It covers what a container actually is, the runtimes underneath it (containerd, CRI-O, runc), Docker and Podman as tools, image building and distribution, and the security/supply-chain discipline production demands. It follows the same editorial standards, tier model, and shared visual brand as the other `exploring_*` sites (see `~/notes/STYLING.md` for the shared brand layer).
@@ -16,18 +27,10 @@ Containerization content is deep enough to straddle this site, Exploring Kuberne
 - **Exploring Kubernetes owns:** kubelet↔CRI mechanics, how Pods consume containers, and `initContainers`/sidecar containers as k8s API/manifest features — the k8s-specific mechanics, not the general pattern. Cross-link into this site rather than re-explaining runtimes or the CRI from scratch.
 - **Exploring Linux:** no ownership here — cross-link only where namespaces/cgroups already come up in a Linux systems-administration context.
 
-## Tier Model
+## Audience
 
-Four-section model shared across all `exploring_*` sites: **Day One → Essentials → Efficiency → Mastery**.
-
-| Tier | Directory | Persona |
-|------|-----------|---------|
-| **Day One** | `day_one/` | The developer whose app has to become a container — two scenarios, one shared foundation then a fork: (1) a single app/service (web app, API, ETL job) being containerized for the first time, to ship to a team or land on a platform, or (2) a monolith someone (a manager, a platform team) has said must leave VMs, forcing the reader to think about microservice scope for the first time |
-| **Essentials** | `essentials/` | Someone building images and running containers with intent — knows Docker or Podman exists, wants the real mental model underneath (namespaces/cgroups, what a runtime does) |
-| **Efficiency** | `efficiency/` | Platform engineer / senior dev going beyond a single container — composition (Compose, Podman pods), self-hosted registries, the CRI, capability dropping and scanning |
-| **Mastery** *(paywalled tier)* | `mastery/` | Platform engineer / SRE who owns this in production — OCI spec depth, runtime selection (containerd vs. CRI-O vs. gVisor/Kata), signing, SBOMs, supply chain trust |
-
-**Persona targeting is internal — never spell it out in published content** (same rule as every other `exploring_*` site). No "Who This Is For: the developer who inherited a container" sections in the actual articles. Frame everything as content/outcomes; the personas above live in this file and in memory only. A broad "Who Is This For?" section on `index.md` framed around reader situation/pain/goal is fine (see the landing page already written) — that's different from exposing the tier-targeting strategy inside an article.
+This site's audience personas live in the private standards repo
+(`sites/containers.md`, imported above). This repo is public: don't restate them here.
 
 ## Topic × Tier Grid (initial sketch, 2026-07-12)
 
