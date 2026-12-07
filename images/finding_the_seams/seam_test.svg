@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Testing a candidate seam, a folder or a module. Signal 1: does it own its own data? No, it queries other modules' tables: distributed-monolith risk, so refactor to events first. Yes: does it clear at least one more signal, change ownership, failure isolation or load shape? Yes: a real seam, a candidate for the first slice. No: leave it in the monolith, for now.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="440" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Is this folder a service? Two signals decide</text>
+<rect x="60" y="80" width="220" height="50" rx="10" fill="#718096" fill-opacity="0.15" stroke="#718096" stroke-width="2"/>
+<text x="170.0" y="102.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Candidate seam</text>
+<text x="170.0" y="120.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">a folder, a module</text>
+<line x1="170.0" y1="132.0" x2="170.0" y2="150.0" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M170,152 L300,200 L170,248 L40,200 Z" fill="#553f12" stroke="#d69e2e" stroke-width="2"/>
+<text x="170.0" y="196.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">Signal 1:</text>
+<text x="170.0" y="212.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">owns its own data?</text>
+<line x1="302.0" y1="200.0" x2="520.0" y2="200.0" stroke="#fc8181" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text paint-order="stroke" stroke="#252c39" stroke-width="5" stroke-linejoin="round" x="410.0" y="190.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="bold">no: queries other modules' tables</text>
+<rect x="525" y="172" width="330" height="56" rx="10" fill="#fc8181" fill-opacity="0.15" stroke="#fc8181" stroke-width="2"/>
+<text x="690.0" y="195.0" font-size="13" fill="#fc8181" text-anchor="middle" font-weight="bold">Distributed-monolith risk</text>
+<text x="690.0" y="214.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">refactor to events first</text>
+<line x1="170.0" y1="250.0" x2="170.0" y2="284.0" stroke="#48bb78" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text paint-order="stroke" stroke="#252c39" stroke-width="5" stroke-linejoin="round" x="185.0" y="272.0" font-size="11" fill="#48bb78" text-anchor="start" font-weight="bold">yes</text>
+<path d="M170,284 L320,340 L170,396 L20,340 Z" fill="#553f12" stroke="#d69e2e" stroke-width="2"/>
+<text x="170.0" y="328.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">Clears one more: ownership,</text>
+<text x="170.0" y="344.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">failure isolation,</text>
+<text x="170.0" y="360.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">or load shape?</text>
+<line x1="322.0" y1="340.0" x2="520.0" y2="340.0" stroke="#48bb78" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text paint-order="stroke" stroke="#252c39" stroke-width="5" stroke-linejoin="round" x="410.0" y="330.0" font-size="11" fill="#48bb78" text-anchor="middle" font-weight="bold">yes</text>
+<circle cx="690" cy="340" r="70" fill="url(#glow)"/>
+<rect x="525" y="312" width="330" height="56" rx="10" fill="#48bb78" fill-opacity="0.15" stroke="#48bb78" stroke-width="2"/>
+<text x="690.0" y="335.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold">Real seam</text>
+<text x="690.0" y="354.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">a candidate for the first slice</text>
+<line x1="170.0" y1="398.0" x2="170.0" y2="418.0" stroke="#718096" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="60" y="420" width="220" height="36" rx="10" fill="#718096" fill-opacity="0.12" stroke="#718096" stroke-width="2"/>
+<text x="170.0" y="443.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">no: leave it in the monolith, for now</text>
+</svg>
