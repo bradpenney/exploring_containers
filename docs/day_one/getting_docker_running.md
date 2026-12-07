@@ -37,24 +37,10 @@ One thing decided upfront: everything below is command-line only. No Docker Desk
 
 [What Is a Container, Really?](what_is_a_container.md#two-ways-to-isolate-a-program) established that a container shares the host's kernel. Linux has that kernel natively — installing Docker or Podman there is just installing a program. macOS and Windows don't have a Linux kernel at all, so on those two, "installing Docker" always means running a small Linux virtual machine somewhere underneath, whether or not the tool admits it. Docker Desktop hides that VM behind a GUI you manage with a mouse. The tools below don't hide it, and don't make you click anything to manage it — you start it, stop it, and forget about it from the same terminal you do everything else in.
 
-```mermaid
-flowchart TD
-    LINUX["Linux"]
-    MAC["macOS"]
-    WIN["Windows"]
-
-    LINUX -->|"native kernel,<br/>no VM needed"| CLI["docker / podman CLI"]
-    MAC -->|"Colima or podman machine:<br/>a small Linux VM, CLI-managed"| CLI
-    WIN -->|"WSL2: a real Linux distro,<br/>running under Windows"| CLI
-
-    CLI --> KERNEL["A real Linux kernel,<br/>one way or another"]
-
-    style LINUX fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style MAC fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style WIN fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CLI fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style KERNEL fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Three routes to the docker or podman CLI. Linux runs it on the native kernel with no VM needed. macOS uses Colima or podman machine, a small Linux VM managed from the CLI. Windows uses WSL2, a real Linux distribution running under Windows. Every route ends at a real Linux kernel.](../images/getting_docker_running/per_os.svg){ width="900" }
+<figcaption>Different plumbing per OS, the same Linux kernel at the end.</figcaption>
+</figure>
 
 ## Installing It
 

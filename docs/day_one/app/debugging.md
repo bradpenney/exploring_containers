@@ -28,27 +28,10 @@ description: "Diagnose a container that exits immediately or runs but doesn't re
 
 Your container fails in one of two failure modes, and they call for different diagnosis. Either it exits the moment it starts (`docker ps` shows nothing, or shows `Exited`), or it stays up and shows `Running`, and nothing you send it gets a response. The first is a crash. The second is quieter and, the first time you hit it, more confusing.
 
-```mermaid
-flowchart TD
-    S["Container misbehaving"] --> Q{"docker ps<br/>shows it Up?"}
-    Q -->|"No / Exited"| L["docker ps -a<br/>read the exit code"]
-    L --> E1["Exit 1: app crashed<br/>docker logs has the traceback"]
-    L --> E137["Exit 137: killed externally<br/>docker inspect: OOMKilled?"]
-    Q -->|"Yes, but nothing responds"| B{"What does curl get?"}
-    B -->|"reset / empty reply"| BIND["App bound to 127.0.0.1<br/>fix the listen address"]
-    B -->|"refused outright"| PORT["No or wrong -p mapping<br/>check docker ps ports column"]
-    B -->|"still unclear"| EXEC["docker exec -it ... sh<br/>look from the inside"]
-
-    style S fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Q fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style L fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E1 fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E137 fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style BIND fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style PORT fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style EXEC fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Triage for a misbehaving container. Does docker ps show it Up? No, it exited: run docker ps -a and read the exit code. Exit 1 means the app crashed, and docker logs has the traceback; exit 137 means it was killed from outside, so check docker inspect for OOMKilled. Yes, but nothing responds: what does curl get? A reset or empty reply means the app is bound to 127.0.0.1, so fix the listen address; refused outright means no or the wrong -p mapping, so check the PORTS column; still unclear, docker exec -it into a shell and look from the inside.](../../images/debugging/triage.svg){ width="900" }
+<figcaption>Exited or silent: two failure modes, two different first moves.</figcaption>
+</figure>
 
 ## Failure Mode One: The Container Exits Immediately
 

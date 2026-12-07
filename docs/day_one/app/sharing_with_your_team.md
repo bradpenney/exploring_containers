@@ -30,19 +30,10 @@ The container works. It builds, it runs, you've debugged the inevitable first sn
 
 You can't email an image or zip up `docker images` output (well, you technically can `docker save` one to a file, but nobody does this as a workflow). The actual answer is a **registry**: a server that stores images and hands them out on request, the same relationship a Git remote has to your local repo, or `npm` has to a `node_modules` folder. You push a version up; anyone with access pulls it back down, byte-for-byte identical.
 
-```mermaid
-flowchart TD
-    DEV["Your machine<br/>docker push"] --> REG["Registry<br/>my-api:1.0 (immutable)"]
-    REG --> T["Teammate<br/>docker pull"]
-    REG --> CI["CI pipeline<br/>docker pull"]
-    REG --> PLAT["Future platform<br/>pulls the same bytes"]
-
-    style DEV fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style REG fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style T fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CI fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style PLAT fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Sharing an image. You docker push my-api:1.0 from your machine to a registry, where the tag is immutable: 1.0 always means these bytes. A teammate and a CI pipeline docker pull it, and a future platform pulls the same bytes.](../../images/sharing_with_your_team/registry.svg){ width="900" }
+<figcaption>One push, one immutable tag, every consumer pulling identical bytes.</figcaption>
+</figure>
 
 ## Tagging With Intent
 

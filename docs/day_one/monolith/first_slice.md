@@ -65,16 +65,10 @@ If the slice still lives inside the monolith's repository rather than its own, t
 
 This is the part that's different from Pathway A. You're not replacing anything yet — the monolith keeps running exactly as it did in [Why the Monolith Has to Move](why_it_has_to_move.md), and the new container runs alongside it, reachable at its own address:
 
-```mermaid
-flowchart TD
-    U["Users"] --> M["Monolith<br/>still serves everything,<br/>old notifications code intact"]
-    M -->|"publishes events /<br/>calls the API"| S["Notifications slice<br/>own image, own container"]
-    S -.->|"takes over the responsibility<br/>only after parity is proven"| M
-
-    style U fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style M fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The first slice beside the monolith. Users still reach the monolith, which still serves everything with its old notifications code intact. It publishes events or calls the API of the new notifications slice, which runs in its own image and container. The slice takes over the responsibility only after parity is proven.](../../images/first_slice/beside.svg){ width="900" }
+<figcaption>Parallel first, cut-over second.</figcaption>
+</figure>
 
 ✅ **Safe (Read-Only, Checking Both Are Up):**
 

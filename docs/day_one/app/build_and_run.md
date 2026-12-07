@@ -85,27 +85,10 @@ That long string of characters is the new container's ID. It's Docker confirming
 
 The `-p` flag is the one that trips people up first. Without it, the container's port exists only *inside* the container's own network namespace — nothing on your machine can reach it, even though the app is running and listening just fine from its own point of view. The diagram below is worth pausing on for that exact reason.
 
-```mermaid
-flowchart TD
-    CURL["curl localhost:8000<br/>(your machine)"]
-    subgraph HOST["Host"]
-        HP["Host port 8000<br/>(claimed by -p 8000:8000)"]
-    end
-    subgraph CONT["Container network namespace"]
-        CP["Container port 8000"]
-        APP["Your app<br/>listening on 0.0.0.0:8000"]
-    end
-    NOPORT["Container run without -p"]
-
-    CURL --> HP -->|"forwarded by Docker"| CP --> APP
-    CURL -.->|"no route in —<br/>port never published"| NOPORT
-
-    style CURL fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style HP fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CP fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style APP fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style NOPORT fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Publishing a port. curl localhost:8000 on your machine reaches host port 8000, claimed by -p 8000:8000, which Docker forwards to port 8000 inside the container's network namespace, where your app listens on 0.0.0.0:8000. Run the same container without -p and the port exists only inside: nothing routes in.](../../images/build_and_run/port_publish.svg){ width="900" }
+<figcaption>Publishing a port is what lets traffic from the host in.</figcaption>
+</figure>
 
 ### Passing In What the Image Shouldn't Contain
 

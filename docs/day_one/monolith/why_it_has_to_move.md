@@ -35,19 +35,10 @@ A **monolith**, in case the word's been thrown around without anyone actually de
 
 Here's the thing that isn't obvious yet: "get off the VMs" and "break this into services" sound like the same ask, but they aren't. You can satisfy the first one without touching the second at all, and knowing that distinction now will save you from a much harder mistake later.
 
-```mermaid
-flowchart TD
-    M["The mandate:<br/>get the monolith off VMs"] --> P1["Problem 1: leave the VMs<br/>patching, provisioning, drift"]
-    M --> P2["Problem 2: independent scaling,<br/>deploys, blast radius"]
-    P1 --> S1["Solved by containerizing<br/>the monolith as-is"]
-    P2 --> S2["Requires finding real seams<br/>(the next article)"]
-
-    style M fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style P2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S1 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style S2 fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The mandate to get the monolith off VMs splits into two problems. Problem 1, leaving the VMs, with their patching, provisioning and drift, is solved today by containerizing the monolith as-is. Problem 2, independent scaling, deploys and blast radius, requires finding real seams first, the subject of the next article.](../../images/why_it_has_to_move/two_problems.svg){ width="900" }
+<figcaption>Containerizing solves the first problem on its own; the second needs seams.</figcaption>
+</figure>
 
 ## What "Get Off the VMs" Actually Means
 

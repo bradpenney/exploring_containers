@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Three routes to the docker or podman CLI. Linux runs it on the native kernel with no VM needed. macOS uses Colima or podman machine, a small Linux VM managed from the CLI. Windows uses WSL2, a real Linux distribution running under Windows. Every route ends at a real Linux kernel.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="390" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Every route ends at a real Linux kernel</text>
+<rect x="30" y="82" width="240" height="70" rx="10" fill="#48bb78" fill-opacity="0.15" stroke="#48bb78" stroke-width="2"/>
+<text x="150.0" y="110.0" font-size="15" fill="#48bb78" text-anchor="middle" font-weight="bold">Linux</text>
+<text x="150.0" y="130.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">native kernel, no VM needed</text>
+<path d="M150,154 C150,200 450,190 450,226" fill="none" stroke="#48bb78" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="330" y="82" width="240" height="70" rx="10" fill="#4299e1" fill-opacity="0.15" stroke="#4299e1" stroke-width="2"/>
+<text x="450.0" y="110.0" font-size="15" fill="#4299e1" text-anchor="middle" font-weight="bold">macOS</text>
+<text x="450.0" y="130.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">Colima or podman machine:</text>
+<text x="450.0" y="145.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">a small Linux VM</text>
+<path d="M450,154 C450,200 450,190 450,226" fill="none" stroke="#4299e1" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="630" y="82" width="240" height="70" rx="10" fill="#9f7aea" fill-opacity="0.15" stroke="#9f7aea" stroke-width="2"/>
+<text x="750.0" y="110.0" font-size="15" fill="#9f7aea" text-anchor="middle" font-weight="bold">Windows</text>
+<text x="750.0" y="130.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">WSL2:</text>
+<text x="750.0" y="145.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">a real Linux distro under Windows</text>
+<path d="M750,154 C750,200 450,190 450,226" fill="none" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="330" y="230" width="240" height="50" rx="10" fill="#f59e0b" fill-opacity="0.15" stroke="#f59e0b" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="450.0" y="261.0" font-size="13" fill="#fbbf24" text-anchor="middle" font-weight="bold">docker / podman CLI</text>
+<line x1="450.0" y1="282.0" x2="450.0" y2="318.0" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="450" cy="350" r="60" fill="url(#glow)"/>
+<ellipse cx="460.5" cy="383.0" rx="136.5" ry="5.4" fill="#000" fill-opacity="0.4"/>
+<polygon points="330.0,334.0 570.0,334.0 591.0,320.5 351.0,320.5" fill="#61908e"/>
+<rect x="330.0" y="334.0" width="240.0" height="44.0" fill="#1e615e"/>
+<rect x="330.0" y="334.0" width="240.0" height="44.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="570.0,378.0 570.0,334.0 591.0,320.5 591.0,364.5" fill="#103533"/>
+<text x="460.0" y="362.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">A real Linux kernel</text>
+</svg>

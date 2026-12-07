@@ -32,24 +32,10 @@ That's not a stalled project. For almost every real monolith, "fully decomposed"
 
 This is the estate you're operating now — and every arrow in it is something this article assigns an owner and a rule:
 
-```mermaid
-flowchart TD
-    U["Users"] --> M["Monolith (core)<br/>pinned 2.4"]
-    M -->|"sync call<br/>+ timeout + fallback"| N["notifications<br/>pinned 1.3"]
-    M -->|"events"| R["reporting<br/>pinned 0.9"]
-    M -->|"sync call<br/>+ timeout + fallback"| X["exports<br/>pinned 2.1"]
-    MAP["Service map<br/>(kept current)"] -.-> M
-    MAP -.-> N
-    MAP -.-> R
-    MAP -.-> X
-
-    style U fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style M fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style N fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style R fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style X fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style MAP fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The estate during a partial migration. Users reach the core monolith, pinned at 2.4. It calls notifications, pinned 1.3, and exports, pinned 2.1, synchronously, each call with a timeout and a fallback; it sends events to reporting, pinned 0.9. A service map, kept current, describes every box and arrow.](../../images/living_with_partial_migration/estate.svg){ width="900" }
+<figcaption>Pinned versions on every box, a stated contract on every arrow.</figcaption>
+</figure>
 
 ## What the Mixed State Actually Needs
 

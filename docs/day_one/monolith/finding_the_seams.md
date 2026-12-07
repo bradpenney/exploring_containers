@@ -28,21 +28,10 @@ description: "Four signals that tell you a piece of a monolith is a real service
 
 Open the codebase and start looking for services, and you'll find them everywhere: a folder called `billing`, a package called `notifications`, a module called `reporting`. It looks like the decomposition is already halfway done. It isn't. A folder boundary is something a developer drew for their own convenience while writing the code; a service boundary has to survive contact with data, deployment, and failure — and most folder boundaries don't.
 
-```mermaid
-flowchart TD
-    C["Candidate seam<br/>(a folder, a module)"] --> D{"Signal 1:<br/>owns its own data?"}
-    D -->|"No — queries other<br/>modules' tables"| DM["Distributed-monolith risk<br/>refactor to events first"]
-    D -->|"Yes"| O{"Clears at least one more:<br/>change ownership, failure<br/>isolation, or load shape?"}
-    O -->|"No"| STAY["Leave it in the monolith<br/>(for now)"]
-    O -->|"Yes"| SEAM["Real seam:<br/>candidate for the first slice"]
-
-    style C fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style D fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style DM fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style O fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style STAY fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style SEAM fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Testing a candidate seam, a folder or a module. Signal 1: does it own its own data? No, it queries other modules' tables: distributed-monolith risk, so refactor to events first. Yes: does it clear at least one more signal, change ownership, failure isolation or load shape? Yes: a real seam, a candidate for the first slice. No: leave it in the monolith, for now.](../../images/finding_the_seams/seam_test.svg){ width="900" }
+<figcaption>Data ownership first; without it, nothing else matters.</figcaption>
+</figure>
 
 ## Four Signals That Tell You a Seam Is Real
 

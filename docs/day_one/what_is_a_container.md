@@ -45,37 +45,10 @@ A container isn't a smaller VM. It's a normal process, running on the same kerne
 
 A virtual machine and a container solve the same problem from opposite directions: run this thing without letting it interfere with that thing.
 
-```mermaid
-flowchart TB
-    subgraph VM["Virtual Machine"]
-        direction TB
-        VMApp["Your App"]
-        GuestOS["Full Guest OS<br/>(own kernel)"]
-        Hyper["Hypervisor"]
-        VMApp --> GuestOS --> Hyper
-    end
-
-    subgraph CT["Container"]
-        direction TB
-        CTApp["Your App"]
-        Runtime["Container Runtime"]
-        CTApp --> Runtime
-    end
-
-    HostKernel["Host Kernel"]
-    Hardware["Physical Hardware"]
-
-    Hyper --> Hardware
-    Runtime --> HostKernel --> Hardware
-
-    style VMApp fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style GuestOS fill:#4a5568,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Hyper fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style CTApp fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Runtime fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style HostKernel fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Hardware fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Two stacks on the same physical hardware. A virtual machine runs your app on a full guest OS with its own kernel, on a hypervisor: a whole computer, emulated, that boots in seconds and weighs gigabytes. A container runs your app through a container runtime directly on the shared host kernel: a process with walls around it, that starts in milliseconds and weighs megabytes.](../images/what_is_a_container/vm_vs_container.svg){ width="900" }
+<figcaption>The guest OS layer is the difference.</figcaption>
+</figure>
 
 A VM virtualizes the hardware. Each VM gets its own kernel, its own full operating system, and a hypervisor arbitrating access to the real hardware underneath. That's why a VM boots: it's starting an entire OS from scratch.
 
@@ -98,19 +71,10 @@ The other confusion that trips people up early is using "image" and "container" 
 - **Image** — a read-only, packaged bundle of everything your app needs to run: the application code, a language runtime if it needs one, system libraries, and the instructions for how to start it. Inert: it sits on disk or in a registry, doing nothing, running nothing.
 - **Container** — what you get when a runtime takes that image and executes it: a running process, with a writable layer stacked on top so the running instance can create files, write logs, and hold state. None of that touches the original image underneath.
 
-```mermaid
-flowchart LR
-    Image["Image<br/>(read-only, on disk)"]
-    Runtime["Container Runtime"]
-    Container["Container<br/>(running process +<br/>writable layer)"]
-
-    Image -->|"docker run"| Runtime
-    Runtime --> Container
-
-    style Image fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Runtime fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style Container fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![An image is a stack of read-only layers on disk: base layer, dependencies and app code. docker run hands it to the runtime, which can start any number of containers from it, each a running process with its own writable layer. Delete a container and its writable layer goes with it; the image is untouched.](../images/what_is_a_container/image_vs_container.svg){ width="900" }
+<figcaption>The image is the blueprint; each container is a building made from it.</figcaption>
+</figure>
 
 This is why you can run the same image ten times and get ten independent containers: the blueprint doesn't change no matter how many buildings you put up from it. Delete a container and the image is untouched; you can start a fresh one from the same blueprint any time. That distinction is what makes containers disposable in a way a VM never quite is: you don't patch a running container, you build a new image and replace it.
 

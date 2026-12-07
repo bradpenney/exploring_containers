@@ -82,28 +82,10 @@ If you've never written a Dockerfile before, the first instinct is usually to re
 
 Remember [what a container actually is](../what_is_a_container.md#two-ways-to-isolate-a-program): a process borrowing the host's kernel, not a machine that needs its own operating system installed on it. Your base image doesn't need to be a general-purpose OS distribution — it needs to contain exactly enough filesystem for your process to run and nothing else. `ubuntu:22.04` ships a package manager, a full set of coreutils, and hundreds of megabytes of tools your app will never call. None of that helps your app start faster or run better. All of it is now something you have to pull, store, scan for vulnerabilities, and patch, for zero benefit to the one process you actually care about.
 
-```mermaid
-flowchart TB
-    subgraph MISTAKE["FROM ubuntu:22.04 (~700MB+)"]
-        direction TB
-        M1["Full OS: package manager,<br/>coreutils, hundreds of<br/>unused tools"]
-        M2["apt-get installed Python<br/>+ build tools you forgot<br/>to clean up"]
-        M3["Your app"]
-        M1 --> M2 --> M3
-    end
-    subgraph BETTER["FROM python:3.12-slim (~130MB)"]
-        direction TB
-        B1["Trimmed Debian base<br/>+ Python, already built"]
-        B2["Your app"]
-        B1 --> B2
-    end
-
-    style M1 fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style M2 fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style M3 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B1 fill:#2f855a,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![Two images drawn to scale. FROM ubuntu:22.04, about 700 MB or more: a full OS with a package manager, coreutils and hundreds of unused tools, then apt-installed Python and build tools you forgot to clean up, then your app. FROM python:3.12-slim, about 130 MB: a trimmed Debian base with Python already built, then your app. Every extra megabyte is pulled, stored and scanned.](../../images/first_dockerfile/base_images.svg){ width="900" }
+<figcaption>Most of the size comes from the base you choose.</figcaption>
+</figure>
 
 The fix is what the Dockerfile above already does: start from an **official language image** instead. `python:3.12-slim`, `node:20-slim`, and their equivalents for every major language are maintained by the language project or Docker itself, and contain exactly the runtime plus a trimmed set of supporting OS packages — nothing you'd need to `apt-get install` by hand, and nothing extra hanging around as attack surface. `FROM python:3.12-slim` isn't a style choice at the top of this article's Dockerfile; it's already the answer to "which OS do I need," and the answer is *as little as possible*.
 
@@ -128,26 +110,10 @@ Change one line of application code, rebuild, and Docker sees the `COPY . .` lay
 
 Here's the same edit hitting both orderings — where the cache breaks is the whole difference:
 
-```mermaid
-flowchart TD
-    subgraph GOOD["Deps copied first — you edit app.py"]
-        direction TD
-        g1["FROM<br/>cached"] --> g2["COPY<br/>requirements.txt<br/>cached"] --> g3["RUN pip install<br/>cached"] --> g4["COPY . .<br/>REBUILDS"] --> g5["RUN useradd<br/>REBUILDS"]
-    end
-    subgraph BAD["Everything copied first — you edit app.py"]
-        direction TD
-        b1["FROM<br/>cached"] --> b2["COPY . .<br/>REBUILDS"] --> b3["RUN pip install<br/>REBUILDS<br/>(every dependency,<br/>every time)"]
-    end
-
-    style g1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style g2 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style g3 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style g4 fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style g5 fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style b1 fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style b2 fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style b3 fill:#c53030,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The same edit to app.py against two Dockerfile orderings. With dependencies copied first: FROM, COPY requirements.txt and RUN pip install stay cached; only COPY . . and RUN useradd rebuild, in seconds. With everything copied first: FROM stays cached, but COPY . . rebuilds and so does RUN pip install, reinstalling every dependency every time, in minutes. Order layers from least to most frequently changed.](../../images/first_dockerfile/layer_cache.svg){ width="900" }
+<figcaption>Same edit, same Dockerfile lines, different order: seconds against minutes.</figcaption>
+</figure>
 
 Copying the dependency manifest first means that layer only invalidates when your dependencies *actually* change. Everyday code edits skip straight to the fast part. This is a Day One–level heads-up, not the full picture; Essentials will go deep on how Docker decides what to invalidate, and how to structure larger builds around it, when it covers image layers and caching.
 

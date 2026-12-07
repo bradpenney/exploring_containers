@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Sharing an image. You docker push my-api:1.0 from your machine to a registry, where the tag is immutable: 1.0 always means these bytes. A teammate and a CI pipeline docker pull it, and a future platform pulls the same bytes.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="370" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Push once to a registry; everyone pulls the same bytes</text>
+<rect x="40" y="180" width="200" height="60" rx="10" fill="#4299e1" fill-opacity="0.15" stroke="#4299e1" stroke-width="2"/>
+<text x="140.0" y="204.0" font-size="13" fill="#4299e1" text-anchor="middle" font-weight="bold">Your machine</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="140.0" y="224.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="normal">docker push</text>
+<line x1="242.0" y1="210.0" x2="330.0" y2="210.0" stroke="#4299e1" stroke-width="3" marker-end="url(#arrow)"/>
+<circle cx="440" cy="210" r="90" fill="url(#glow)"/>
+<ellipse cx="454.0" cy="250.0" rx="90.0" ry="7.2" fill="#000" fill-opacity="0.4"/>
+<polygon points="370.0,175.0 510.0,175.0 538.0,157.0 398.0,157.0" fill="#aa8850"/>
+<rect x="370.0" y="175.0" width="140.0" height="70.0" fill="#865606"/>
+<rect x="370.0" y="175.0" width="140.0" height="70.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="510.0,245.0 510.0,175.0 538.0,157.0 538.0,227.0" fill="#492f03"/>
+<text x="454.0" y="196.0" font-size="14" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Registry</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="454.0" y="218.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="bold">my-api:1.0</text>
+<text x="440.0" y="290.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">immutable: 1.0 always means these bytes</text>
+<path d="M545,210 C600,210 600,140 650,140" fill="none" stroke="#48bb78" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="655" y="110" width="200" height="60" rx="10" fill="#48bb78" fill-opacity="0.15" stroke="#48bb78" stroke-width="2"/>
+<text x="755.0" y="134.0" font-size="13" fill="#48bb78" text-anchor="middle" font-weight="bold">Teammate</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="755.0" y="154.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">docker pull</text>
+<path d="M545,210 C600,210 600,240 650,240" fill="none" stroke="#38b2ac" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="655" y="210" width="200" height="60" rx="10" fill="#38b2ac" fill-opacity="0.15" stroke="#38b2ac" stroke-width="2"/>
+<text x="755.0" y="234.0" font-size="13" fill="#38b2ac" text-anchor="middle" font-weight="bold">CI pipeline</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="755.0" y="254.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">docker pull</text>
+<path d="M545,210 C600,210 600,340 650,340" fill="none" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="655" y="310" width="200" height="60" rx="10" fill="#9f7aea" fill-opacity="0.15" stroke="#9f7aea" stroke-width="2"/>
+<text x="755.0" y="334.0" font-size="13" fill="#9f7aea" text-anchor="middle" font-weight="bold">Future platform</text>
+<text x="755.0" y="354.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">pulls the same bytes</text>
+</svg>

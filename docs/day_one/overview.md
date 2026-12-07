@@ -10,26 +10,10 @@ Something changed. Maybe your manager said the word "container" in a meeting and
 
 This section gets you there. It won't make you a Docker expert or a microservices architect by the end; that's what Essentials and the tiers beyond it are for. It will get your first container built, running, and out the door.
 
-```mermaid
-flowchart TD
-    WIC["What Is a Container, Really?"]
-    GDR["Getting Docker Running<br/>on Your Machine"]
-    A["Containerizing a Single App<br/>Dockerfile / build and run / debug / share"]
-    B["Breaking Up a Monolith<br/>why / seams / first slice / mixed state"]
-    E["Essentials<br/>(both paths converge)"]
-
-    WIC --> GDR
-    GDR -->|"you own one app"| A
-    GDR -->|"you own a monolith"| B
-    A --> E
-    B --> E
-
-    style WIC fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style GDR fill:#d97706,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style A fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style B fill:#2d3748,stroke:#cbd5e0,stroke-width:2px,color:#fff
-    style E fill:#1a202c,stroke:#cbd5e0,stroke-width:2px,color:#fff
-```
+<figure markdown>
+![The Day One route. Everyone reads What Is a Container, Really? and Getting Docker Running. Then the path splits: if you own one app, Containerizing a Single App, covering the Dockerfile, build and run, debugging and sharing; if you own a monolith, Breaking Up a Monolith, covering why, seams, the first slice and the mixed state. Both paths converge on Essentials.](../images/day_one_overview/two_paths.svg){ width="900" }
+<figcaption>Two shared steps, then the path that matches what you own.</figcaption>
+</figure>
 
 ---
 
