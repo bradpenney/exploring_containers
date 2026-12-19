@@ -1,69 +1,45 @@
 ---
 date: "2026-07-12 12:00"
 title: "Docker, Podman, and Runtimes"
-description: "A progressive guide to containerization — from what a container actually is, to the runtimes underneath it, to running it securely in production."
+description: "Containers explained from the kernel up: what a container is, writing and building an image with Docker or Podman, debugging it, and moving a monolith off VMs."
 ---
 
 <img src="images/exploring_containers.png" alt="Exploring Containers" class="img-responsive-right" width="300">
 
 # Welcome to Exploring Containers
 
-A container isn't a tiny virtual machine, and knowing how to run `docker build` doesn't mean you know what's actually isolating your process from everything else on the box. This site covers containerization as its own topic — not a Kubernetes prerequisite, not a Docker cheat sheet, but the full stack from kernel primitives to production supply-chain security.
+A container is an ordinary process that the Linux kernel isolates from the rest of the machine, and most container problems are easier once that's clear. This site treats containers as a subject of their own: what isolates the process, how an image is built and stored, and the tools (Docker and Podman) that do both.
 
 ## Who Is This For?
 
-Start where you are. The tiers build in order, but jump to whatever you need.
+[Day One](day_one/overview.md) starts with what a container is and getting the tools working, then splits into two paths:
 
 <div class="grid cards two-col" markdown>
 
--   :material-account: **Day One — Your App Has to Become a Container**
+-   :material-application: **One App to Containerize**
 
     ---
 
-    Either you're shipping a single app — a web service, an API, an ETL job — and it has to be containerized before anyone else can run it. Or you've inherited a monolith and someone's told you it's leaving the VMs, which means learning to think in services for the first time.
+    A web service, an API, or an ETL (extract, transform, load) job that has to run as a container before a team or a platform can use it. This path goes from the first Dockerfile to an image in a registry.
 
-    **Day One covers both paths**, from what a container actually is to your first working image.
+    [:octicons-arrow-right-16: Containerizing a Single App](day_one/overview.md#containerizing-a-single-app)
 
-    [:octicons-arrow-right-16: Start with Day One](day_one/overview.md)
-
--   :material-cube-outline: **Essentials — Running Containers with Intent**
+-   :material-office-building: **A Monolith Leaving Its VMs**
 
     ---
 
-    You're building images, not just running someone else's. You want to know Docker and Podman well enough to reach for the right one, and understand what a runtime actually does.
+    One large application that has to move off virtual machines (VMs), which raises the question of what, if anything, should become a separate service. This path covers finding the boundaries and moving the first piece out.
 
-    **Essentials covers the tools and the fundamentals underneath them.**
-
-    *Coming soon*
-
--   :material-lightning-bolt: **Efficiency — Beyond the Single Container**
-
-    ---
-
-    Multi-container apps, registries you host yourself, and the runtime layer Kubernetes depends on. This is where "it works on my machine" turns into a real deployment story.
-
-    **Efficiency covers composition, distribution, and the CRI.**
-
-    *Coming soon*
-
--   :material-trophy: **Mastery — Production Containers**
-
-    ---
-
-    Supply chain trust, image signing, SBOMs, and choosing a runtime for workloads that need real isolation guarantees.
-
-    **Mastery is for the platform engineers who own this in production.**
-
-    *Coming soon*
+    [:octicons-arrow-right-16: Breaking Up a Monolith](day_one/overview.md#breaking-up-a-monolith)
 
 </div>
 
 ## Why a Site Just for Containers?
 
-Container runtimes (containerd, CRI-O, runc), the OCI image and runtime specs, Docker and Podman as tools, and the security discipline around all of it are each deep enough to stand on their own — Kubernetes just consumes containers as its unit of deployment, it doesn't teach what one is. Containers sit in the middle of the stack: built out of the Linux kernel features covered on [Exploring Linux](https://linux.bradpenney.io), and consumed as the unit of deployment by the orchestration covered on [Exploring Kubernetes](https://k8s.bradpenney.io). This site owns that middle layer, so every other site can assume you already know what a container is.
+Containers sit in the middle of the stack. Below them are the Linux kernel features they're built from, covered on [Exploring Linux](https://linux.bradpenney.io); above them, Kubernetes runs them as its unit of deployment, covered on [Exploring Kubernetes](https://k8s.bradpenney.io). The middle layer has enough in it to need its own site: the runtimes that start containers (`runc`, `containerd`, CRI-O), the OCI (Open Container Initiative) standards for images and runtimes, Docker and Podman, and the security practice around all of them.
 
 !!! info "Where This Fits"
-    If you're looking for how Kubernetes uses containers — kubelet, the CRI, Pods, `initContainers` — that's on [Exploring Kubernetes](https://k8s.bradpenney.io). This site owns the container itself: the runtime, the image, the tool, the isolation.
+    How Kubernetes runs containers (the kubelet, the Container Runtime Interface, Pods, `initContainers`) is on [Exploring Kubernetes](https://k8s.bradpenney.io). This site covers the container itself: the image, the runtime, the tools and the isolation.
 
 ## Part of the BradPenney.io Network
 
@@ -75,6 +51,6 @@ This site is part of a family of progressive technical learning resources:
 
 ## Subscribe by RSS
 
-New articles publish straight to the [RSS feed](https://containers.bradpenney.io/feed_rss_created.xml) — no algorithm, no email required.
+New articles appear in the [RSS feed](https://containers.bradpenney.io/feed_rss_created.xml) as they're published, with no email sign-up.
 
 <a href="https://iheartrss.com/"><img src="https://iheartrss.com/iheartrss-dark.svg" alt="I ♥ RSS" width="88" height="31"></a>

@@ -1,7 +1,7 @@
 ---
 date: "2026-07-14 11:00"
 title: "How to Containerize Your First Microservice Slice"
-description: "Pull one validated seam out of the monolith and run it as its own container, side by side with the monolith, without betting the whole migration on it yet."
+description: "Move one validated piece of a monolith into its own container, run it beside the monolith, secure the calls between them, and prove it behaves the same before cutting over."
 ---
 
 # Containerizing the First Slice
@@ -26,25 +26,27 @@ description: "Pull one validated seam out of the monolith and run it as its own 
     </div>
 <!-- PATHWAY_ROADMAP:END -->
 
-A piece has cleared data ownership and at least one other signal — say, the notifications module from the [previous article's exercise](finding_the_seams.md#practice-exercises), now decoupled to consume events instead of querying other modules' tables directly. It's still living inside the monolith's codebase, deployed as part of the same process. The first slice is about proving it doesn't have to be.
+The starting point is a piece that passed data ownership and at least one other signal: say a notifications module like the `email_sender` from the [previous article's exercise](finding_the_seams.md#practice-exercises), changed to consume events instead of querying other modules' tables. It still lives in the monolith's codebase and runs in the monolith's process. The first slice shows it doesn't have to.
 
-The goal here isn't to migrate everything. It's to run **one piece, independently, next to the still-intact monolith**, and confirm the approach actually works before committing the rest of the application to it.
+The aim is to run **one piece on its own, next to the unchanged monolith**, and confirm the approach works before the rest of the application depends on it.
 
 ## Give the Slice an Interface
 
-Before it can run on its own, the slice needs an explicit way in and out: something that doesn't assume it's sharing a process, a memory space, or a direct database connection with the rest of the app anymore. Two honest options:
+To run on its own, the slice needs an explicit way in and out that doesn't assume a shared process, memory or database connection. There are two main options:
 
-- **Event-driven:** the monolith publishes events (a message queue, a log the slice tails, whatever's already available); the slice consumes them and acts independently. This is the looser coupling, and the one [Finding the Seams](finding_the_seams.md) pushed toward for exactly this reason.
-- **Synchronous API call:** the monolith calls the slice over HTTP for anything it needs immediately. Simpler to build first, but it reintroduces a runtime dependency — if the slice is down, whatever calls it synchronously now fails too, in a way an event queue would have buffered instead.
+- **Events:** the monolith publishes events (to a message queue, or a log the slice reads), and the slice consumes them and acts on its own. This is the looser coupling, the one [Finding the Seams](finding_the_seams.md) pointed toward.
+- **A synchronous API call:** the monolith calls the slice over HTTP when it needs something done. It's simpler to build first, but adds a runtime dependency: if the slice is down, the call fails, where a queue would have held the event until the slice returned.
 
-Neither is universally right. An event pipeline you don't already have is real infrastructure work; sometimes a synchronous call is the honest, pragmatic first version, with the understanding that it's a step, not the destination. What matters is that the choice is deliberate, not whatever fell out of how the code happened to be structured before.
+Neither is always right. A message queue that doesn't exist yet is real infrastructure work, and a synchronous call can be a reasonable first version, as long as it's understood as a step. What matters is choosing deliberately.
+
+Either way, the slice is now a network service, so it has to check who's calling. Inside the monolith, only the monolith's own code could reach the notifications logic; once it's a container, anything that can reach its port can ask it to send email. So the slice should accept requests or events only from the monolith, proven by a credential: a token the monolith sends with each call, supplied to both as a [secret](../app/build_and_run.md#passing-in-what-the-image-shouldnt-contain), or mutual TLS (mTLS), where each side presents a certificate. And its port shouldn't be published beyond the network the monolith uses to reach it.
 
 ## Write the Dockerfile for Just This Piece
 
-Mechanically, this is exactly [Writing Your First Dockerfile](../app/first_dockerfile.md): same instructions, same non-root default, same dependency-layer-before-code-layer ordering, applied to a much smaller surface area — whatever files the slice actually needs, not the whole monolith's repository.
+The mechanics are those of [Writing Your First Dockerfile](../app/first_dockerfile.md): the same instructions, the same non-root user, the same dependencies-before-code order, applied only to the files the slice needs.
 
-``` dockerfile title="Dockerfile — the extracted notifications slice" linenums="1"
-FROM python:3.12-slim
+``` dockerfile title="Dockerfile: the Extracted Notifications Slice" linenums="1"
+FROM python:3.14-slim
 
 WORKDIR /app
 
@@ -59,16 +61,31 @@ USER appuser
 CMD ["python", "consumer.py"]
 ```
 
-If the slice still lives inside the monolith's repository rather than its own, the build context needs trimming down to just this subdirectory; otherwise you're shipping the entire monolith's source alongside a service that only needs a fraction of it. A [`.dockerignore`](../app/first_dockerfile.md#keep-the-build-context-small) or a build context scoped to the subdirectory both work; which one depends on how the repo is laid out.
+If the slice still lives in the monolith's repository, the build context should be limited to what it needs; otherwise the whole monolith's source is sent to every build. A [`.dockerignore`](../app/first_dockerfile.md#keep-the-build-context-small) does that, or so does running the build from the subdirectory (`docker build -f Dockerfile notifications/`, with the `COPY` paths adjusted).
 
 ## Run It Beside the Monolith, Not Instead Of It
 
-This is the part that's different from Pathway A. You're not replacing anything yet — the monolith keeps running exactly as it did in [Why the Monolith Has to Move](why_it_has_to_move.md), and the new container runs alongside it, reachable at its own address:
+Here the monolith path differs from the single-app path: nothing is replaced yet. The monolith keeps running as it did in [Why the Monolith Has to Move](why_it_has_to_move.md), and the new container runs alongside it at its own address:
 
 <figure markdown>
 ![The first slice beside the monolith. Users still reach the monolith, which still serves everything with its old notifications code intact. It publishes events or calls the API of the new notifications slice, which runs in its own image and container. The slice takes over the responsibility only after parity is proven.](../../images/first_slice/beside.svg){ width="900" }
 <figcaption>Parallel first, cut-over second.</figcaption>
 </figure>
+
+For the monolith to call the slice by name, both containers join a user-defined network, on which container names resolve as hostnames:
+
+⚠️ **Caution (Creates a Network and a Container):**
+
+``` bash title="Run the Slice on a Shared Network"
+docker network create migration                                   # (1)!
+docker network connect migration monolith                         # (2)!
+docker run -d --name notifications --network migration \
+  --secret notify_token notifications-slice:0.1                   # (3)!
+```
+
+1. A private network for the containers in the migration.
+2. Attaches the already running monolith container to it.
+3. The slice joins the same network, with no `-p`: only containers on `migration` can reach it, at `http://notifications:8080` if it listens on 8080. `--secret` is the Podman form from [Building and Running Your Image](../app/build_and_run.md#passing-in-what-the-image-shouldnt-contain); with Docker, mount the token file instead.
 
 ✅ **Safe (Read-Only, Checking Both Are Up):**
 
@@ -79,21 +96,24 @@ docker ps
 # 9f8e7d6c5b4a   notifications-slice:0.1  Up 3 minutes   notifications
 ```
 
-The monolith still handles everything it always did, including, for now, whatever notifications logic hasn't been cut over yet. The new container is proven to run and respond, but nothing depends on it in production until you deliberately redirect that responsibility to it. This is the [strangler fig pattern](https://martinfowler.com/bliki/StranglerFigApplication.html) in miniature: the new piece grows up next to the old one, takes over one responsibility at a time, and the monolith only shrinks as pieces are actually, verifiably handed off — never all at once.
+The monolith still handles everything, including the notifications logic not yet cut over. The new container runs and responds, but nothing in production depends on it until that responsibility is deliberately moved. This is the [strangler fig pattern](https://martinfowler.com/bliki/StranglerFigApplication.html) on a small scale, named after a vine that grows around a tree: the new piece grows next to the old system and takes over one responsibility at a time, and the monolith shrinks only as pieces are handed off and verified.
 
 ## Prove Parity Before You Cut Over
 
-Getting the container to run isn't the bar. The bar is that it does the same thing the code it's replacing did, for the same inputs. Before redirecting real traffic or events to the new slice:
+A running container isn't the test. The test is that the slice does what the code it replaces did, for the same inputs. Before redirecting real traffic or events to it:
 
-- Run both the old code path (inside the monolith) and the new slice against the same input, and diff the output
-- Check timing-sensitive behavior specifically: a synchronous call inside a monolith and a network call to a new container have different latency and failure characteristics, even when the logic is identical
-- Confirm what happens when the new slice is unreachable: does the monolith degrade gracefully, or does it now hang on something it never used to depend on?
+- Run the old code path (inside the monolith) and the new slice on the same input, and compare the output.
+- Check timing: a function call inside a process and a network call to a container differ in latency and in how they fail, even when the logic is identical.
+- Stop the slice and see what the monolith does: does it carry on, or hang on something it never depended on before?
+- Call the slice without the credential and confirm it refuses.
 
 ## Watch Out For
 
-- **Cutting over before proving parity.** The container running is a build success, not a behavior guarantee — the two are easy to conflate under deadline pressure.
-- **Extracting more than one slice at once.** The entire point of a first slice is an isolated, reversible experiment. Two slices in flight simultaneously means two sets of new failure modes to debug at the same time, with no clean way to tell which one caused an incident.
-- **Leaving the old code path live and untested "just in case."** Dead code that still technically runs, sharing state with the new slice in inconsistent ways, is worse than either committing to the cutover or not starting it.
+Three mistakes undo most first slices:
+
+- **Cutting over before proving parity.** A running container is a successful build, not proof of behavior, and the two are easy to confuse under a deadline.
+- **Extracting more than one slice at once.** A first slice is meant to be an isolated, reversible experiment. Two at once means two sets of new failures, with no clean way to tell which caused an incident.
+- **Leaving both code paths running.** After cutover, the old path should be switched off but kept, behind a configuration switch, so it can be switched back (Exercise 2 shows why). What causes trouble is both paths *active*: two systems sending the same emails, or sharing state inconsistently. Delete the old path once the new one has run in production long enough to trust.
 
 ## Practice Exercises
 
@@ -101,33 +121,34 @@ Getting the container to run isn't the bar. The bar is that it does the same thi
     The notifications slice needs to know when an order ships, so it can send a shipping confirmation email. The monolith doesn't currently publish any events; there's no message queue in place. Is a synchronous API call from the monolith to the new slice a reasonable first version here, or a mistake?
 
     ??? tip "Solution"
-        Reasonable, with eyes open. Building a message queue from nothing just to extract one slice is real infrastructure investment that may not be justified yet, so a synchronous call (the monolith calls the notifications service's `/notify` endpoint when an order ships) is a legitimate first version. The tradeoff to accept deliberately: if the notifications service is down, that call needs a timeout and a failure path that doesn't block the order from completing — the monolith's checkout flow can't be allowed to hang because an email service is unreachable.
+        Reasonable, with the costs accepted knowingly. Building a message queue from nothing to extract one slice may not be justified yet, so a synchronous call (the monolith calls the slice's `/notify` endpoint when an order ships) is a fair first version. Two things come with it. The call needs a short timeout and a failure path that doesn't block shipping the order, such as recording the email to retry later, because checkout can't hang on an unreachable email service. And `/notify` must require the monolith's credential, or anything on the network could send email as the company.
 
 ??? question "Exercise 2: Decide the Rollback"
-    You've cut over shipping-confirmation emails to the new notifications slice. Two days later, a bug causes some emails to be missed. What does having kept the monolith's original notification code (even if unused) actually buy you here?
+    Shipping-confirmation emails have been cut over to the new slice. Two days later, a bug causes some emails to be missed. What does keeping the monolith's original notification code, switched off but present, buy here?
 
     ??? tip "Solution"
-        A fast, low-risk rollback: redirect the trigger back to the monolith's original code path while you fix the new slice, instead of firefighting the bug live in production with the only working system offline. This is the specific reason "extract, verify, then delete the old path" beats "extract and immediately delete" — the old path stops being useful the moment you're confident in the new one, but that confidence has to be earned first, not assumed at cutover.
+        A fast, low-risk rollback: switch the trigger back to the monolith's original code while the slice is fixed, instead of fixing a production bug while the only working system is the broken one. That's why "extract, verify, then delete the old path" beats "extract and delete at once". The old path stops being useful once the new one has earned confidence in production, and not before.
 
 ## Quick Recap
 
 | Step | What Changes |
 |---|---|
-| Give the slice an interface | Event-driven or synchronous — chosen deliberately, not inherited from the code's prior structure |
-| Write the Dockerfile | Same mechanics as [Your First Dockerfile](../app/first_dockerfile.md), scoped to just this slice |
-| Run it beside the monolith | Nothing depends on it yet — it's proven to run, not yet load-bearing |
-| Prove parity | Confirm identical behavior before redirecting real traffic to it |
-| Cut over | Only after parity is confirmed, with the old path still available as a rollback |
+| Give the slice an interface | Events or a synchronous call, chosen deliberately, and authenticated |
+| Write the Dockerfile | Same mechanics as [Your First Dockerfile](../app/first_dockerfile.md), limited to this slice |
+| Run it beside the monolith | On a shared network, unpublished; nothing depends on it yet |
+| Prove parity | Same behavior, timing and failure handling before real traffic moves |
+| Cut over | Only after parity, with the old path switched off but kept for rollback |
 
 ## What's Next
 
-One slice, running independently, isn't the end state — it's the new normal for a while. **[Living With a Partial Migration](living_with_partial_migration.md)** covers running a monolith and a growing handful of extracted services safely, on purpose, without a fixed end date.
+[Living With a Partial Migration](living_with_partial_migration.md) covers running a monolith and a growing set of extracted services together, safely, for as long as that lasts.
 
 ## Further Reading
 
 ### Deep Dives
 
 - [Martin Fowler: StranglerFigApplication](https://martinfowler.com/bliki/StranglerFigApplication.html) — the incremental-replacement pattern this article's approach is built on
+- [Docker: Networking overview](https://docs.docker.com/engine/network/) — user-defined networks and name resolution between containers
 
 ### Related Articles
 

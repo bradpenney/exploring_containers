@@ -3,7 +3,7 @@
 
 Every image name, size, version pin, port and exit code is the article's own.
 The base-image stacks are drawn to the article's totals (~700 MB+ vs ~130 MB);
-the layers inside them are labelled, not sized.
+the layers inside them are labeled, not sized.
 
 Usage:
     python3 illustrations/day_one_figs.py
@@ -155,25 +155,25 @@ def two_paths():
     parts.append(text(520, 254, "Breaking Up a Monolith", 12, PURPLE, weight="bold"))
     parts.append(text(520, 273, "why · seams · first slice · mixed state", 10, MUTED, italic=True))
     parts += node(780, 190, 22, GREEN)
-    parts.append(text(780, 236, "Essentials", 13, GREEN, weight="bold"))
-    parts.append(text(780, 252, "both paths converge", 10, MUTED, italic=True))
+    parts.append(text(780, 236, "Your app, in containers", 13, GREEN, weight="bold"))
+    parts.append(text(780, 252, "both paths end here", 10, TEXT, italic=True))
     return svg(w, h, "\n".join(parts),
                "The Day One route. Everyone reads What Is a Container, Really? and Getting Docker Running. Then the "
                "path splits: if you own one app, Containerizing a Single App, covering the Dockerfile, build and run, "
                "debugging and sharing; if you own a monolith, Breaking Up a Monolith, covering why, seams, the first "
-               "slice and the mixed state. Both paths converge on Essentials.")
+               "slice and the mixed state. Both paths end with the app running in containers.")
 
 
 # app/first_dockerfile.md ----------------------------------------------------------------------------------------
 def base_images():
     w, h = 900, 500
-    parts = frame(w, h, "The base image is most of your image: pick the smallest that runs your app")
-    scale = 300 / 700
-    stacks = ((140, "FROM ubuntu:22.04", "~700 MB+", 700, (("full OS: package manager, coreutils,", "hundreds of unused tools", 0.62, GREY),
-                                                         ("apt-installed Python + build tools", "you forgot to clean up", 0.3, RED),
-                                                         ("your app", "", 0.08, GREEN)), RED),
-              (560, "FROM python:3.12-slim", "~130 MB", 130, (("trimmed Debian + Python,", "already built", 0.8, BLUE),
-                                                              ("your app", "", 0.2, GREEN)), GREEN))
+    parts = frame(w, h, "What you start FROM decides most of the image's size")
+    scale = 300 / 574
+    stacks = ((140, "FROM ubuntu:24.04", "574 MB", 574, (("Ubuntu base: shell, apt,", "coreutils (81 MB)", 0.14, GREY),
+                                                       ("apt-installed Python and pip,", "plus compilers and headers", 0.85, RED),
+                                                       ("your app", "", 0.01, GREEN)), RED),
+              (560, "FROM python:3.14-slim", "149 MB", 149, (("trimmed Debian + Python,", "already built", 0.9, BLUE),
+                                                             ("your app", "", 0.1, GREEN)), GREEN))
     base = 440
     for x, tag, size, mb, layers, col in stacks:
         y = base
@@ -183,7 +183,7 @@ def base_images():
                          f'stroke-width="1.5"/>')
             parts.append(text(x + 110, y - hh / 2 + (0 if t2 else 4), t1, 11, TEXT, weight="bold"))
             if t2:
-                parts.append(text(x + 110, y - hh / 2 + 16, t2, 10, MUTED, italic=True))
+                parts.append(text(x + 110, y - hh / 2 + 16, t2, 10, TEXT, italic=True))
             y -= hh
         parts.append(code(x + 110, y - 30, tag, col, 13, weight="bold"))
         parts.append(text(x + 110, y - 12, size, 13, TEXT, weight="bold"))
@@ -191,9 +191,9 @@ def base_images():
     parts.append(text(450, 470, "Bars drawn to scale by total size. Every extra megabyte is pulled, stored, and scanned.",
                       11, MUTED, italic=True))
     return svg(w, h, "\n".join(parts),
-               "Two images drawn to scale. FROM ubuntu:22.04, about 700 MB or more: a full OS with a package manager, "
-               "coreutils and hundreds of unused tools, then apt-installed Python and build tools you forgot to clean "
-               "up, then your app. FROM python:3.12-slim, about 130 MB: a trimmed Debian base with Python already "
+               "Two images drawn to scale. FROM ubuntu:24.04 with Python installed by apt, 574 MB: an 81 MB Ubuntu "
+               "base with a shell, apt and coreutils, then Python and pip, which bring compilers and headers with "
+               "them, then your app. FROM python:3.14-slim, 149 MB: a trimmed Debian base with Python already "
                "built, then your app. Every extra megabyte is pulled, stored and scanned.")
 
 
@@ -228,16 +228,16 @@ def layer_cache():
 # app/build_and_run.md -------------------------------------------------------------------------------------------
 def port_publish():
     w, h = 900, 430
-    parts = frame(w, h, "-p 8000:8000 opens a door from the host into the container")
+    parts = frame(w, h, "-p 127.0.0.1:8000:8000 opens a door from this machine into the container")
     parts.append(card(40, 170, 170, 56, BLUE, 0.15))
     parts.append(code(125, 194, "curl", BLUE, 13, weight="bold"))
     parts.append(code(125, 213, "localhost:8000", TEXT, 11))
     parts.append(f'<rect x="250" y="90" width="610" height="200" rx="14" fill="{GREY}" fill-opacity="0.06" '
                  f'stroke="{GREY}" stroke-dasharray="6 5"/>')
     parts.append(text(270, 112, "Host", 13, MUTED, "start", weight="bold"))
-    parts.append(card(280, 168, 170, 60, AMBER, 0.2))
+    parts.append(card(272, 168, 186, 60, AMBER, 0.2))
     parts.append(text(365, 192, "Host port 8000", 12, AMBER_LIGHT, weight="bold"))
-    parts.append(code(365, 212, "-p 8000:8000", TEXT, 11))
+    parts.append(code(365, 212, "-p 127.0.0.1:8000:8000", TEXT, 10))
     parts.append(f'<rect x="510" y="120" width="330" height="150" rx="12" fill="{GREEN}" fill-opacity="0.07" '
                  f'stroke="{GREEN}" stroke-width="2"/>')
     parts.append(text(675, 142, "Container network namespace", 12, GREEN, weight="bold"))
@@ -245,20 +245,20 @@ def port_publish():
     parts.append(text(590, 194, "Port 8000", 12, TEAL, weight="bold"))
     parts.append(card(690, 162, 135, 72, GREEN, 0.15))
     parts.append(text(757, 186, "Your app", 12, GREEN, weight="bold"))
-    parts.append(code(757, 206, "listening on", MUTED, 10))
+    parts.append(code(757, 206, "listening on", TEXT, 10))
     parts.append(code(757, 222, "0.0.0.0:8000", TEXT, 11))
-    parts.append(arrow(212, 198, 276, 198, BLUE, wdt=3))
-    parts.append(arrow(452, 198, 526, 198, AMBER, wdt=3))
+    parts.append(arrow(212, 198, 268, 198, BLUE, wdt=3))
+    parts.append(arrow(460, 198, 526, 198, AMBER, wdt=3))
     parts.append(label(489, 186, "forwarded", AMBER_LIGHT, 10, italic=True))
     parts.append(arrow(652, 198, 686, 198, TEAL, wdt=3))
     parts.append(card(530, 320, 300, 56, RED, 0.12))
     parts.append(text(680, 344, "Same container, run without -p", 12, RED, weight="bold"))
-    parts.append(text(680, 362, "the port exists only inside; nothing routes in", 11, MUTED, italic=True))
+    parts.append(text(680, 362, "the port exists only inside; nothing routes in", 11, TEXT, italic=True))
     parts.append(curve("M125,228 C125,350 300,350 526,348", RED, dash="6 5", wdt=2.5))
     parts.append(label(300, 342, "no route in", RED, 11, weight="bold"))
     return svg(w, h, "\n".join(parts),
                "Publishing a port. curl localhost:8000 on your machine reaches host port 8000, claimed by -p "
-               "8000:8000, which Docker forwards to port 8000 inside the container's network namespace, where your app "
+               "127.0.0.1:8000:8000 for this machine only, which Docker forwards to port 8000 inside the container's network namespace, where your app "
                "listens on 0.0.0.0:8000. Run the same container without -p and the port exists only inside: nothing "
                "routes in.")
 
@@ -319,18 +319,19 @@ def registry():
     parts += box3d(370, 245, 140, 40, 70, shade(AMBER, -0.45))
     parts.append(text(454, 196, "Registry", 14, TEXT, weight="bold"))
     parts.append(code(454, 218, "my-api:1.0", AMBER_LIGHT, 12, weight="bold"))
-    parts.append(text(440, 290, "immutable: 1.0 always means these bytes", 11, MUTED, italic=True))
+    parts.append(text(440, 290, "tag 1.0 points to digest sha256:9f8e…", 11, TEXT, italic=True))
+    parts.append(text(440, 307, "the digest always means these exact bytes", 11, TEXT, italic=True))
     for k, (t, s, col) in enumerate((("Teammate", "docker pull", GREEN), ("CI pipeline", "docker pull", TEAL),
-                                     ("Future platform", "pulls the same bytes", PURPLE))):
+                                     ("Future platform", "pulls by digest", PURPLE))):
         y = 110 + k * 100
         parts.append(curve(f"M545,210 C600,210 600,{y + 30} 650,{y + 30}", col, wdt=2.5))
         parts.append(card(655, y, 200, 60, col, 0.15))
         parts.append(text(755, y + 24, t, 13, col, weight="bold"))
-        parts.append(code(755, y + 44, s, TEXT, 11) if s.startswith("docker") else text(755, y + 44, s, 11, MUTED, italic=True))
+        parts.append(code(755, y + 44, s, TEXT, 11) if s.startswith("docker") else text(755, y + 44, s, 11, TEXT, italic=True))
     return svg(w, h, "\n".join(parts),
-               "Sharing an image. You docker push my-api:1.0 from your machine to a registry, where the tag is "
-               "immutable: 1.0 always means these bytes. A teammate and a CI pipeline docker pull it, and a future "
-               "platform pulls the same bytes.")
+               "Sharing an image. You docker push my-api:1.0 from your machine to a registry, where the tag 1.0 "
+               "points to a digest, sha256:9f8e and so on; the digest always means these exact bytes, though the tag "
+               "could be moved. A teammate and a CI pipeline docker pull it, and a future platform pulls it by digest.")
 
 
 # monolith/*.md --------------------------------------------------------------------------------------------------

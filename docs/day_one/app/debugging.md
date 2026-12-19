@@ -1,7 +1,7 @@
 ---
 date: "2026-07-14 10:00"
 title: "How to Debug a Docker Container: Logs & Inspect"
-description: "Diagnose a container that exits immediately or runs but doesn't respond — docker logs, docker inspect, docker exec, and the 0.0.0.0 gotcha."
+description: "Diagnose a container that exits at once or runs without answering: exit codes, docker logs, docker inspect, docker exec, and an app listening on 127.0.0.1."
 ---
 
 # Debugging a Container That Won't Behave
@@ -26,7 +26,7 @@ description: "Diagnose a container that exits immediately or runs but doesn't re
     </div>
 <!-- PATHWAY_ROADMAP:END -->
 
-Your container fails in one of two failure modes, and they call for different diagnosis. Either it exits the moment it starts (`docker ps` shows nothing, or shows `Exited`), or it stays up and shows `Running`, and nothing you send it gets a response. The first is a crash. The second is quieter and, the first time you hit it, more confusing.
+A container that won't behave usually fails in one of two ways, and each calls for a different first move. Either it exits as soon as it starts (`docker ps` doesn't list it), or it stays up and nothing gets a response. The first is a crash, and the container leaves evidence behind. The second leaves less, and takes more digging.
 
 <figure markdown>
 ![Triage for a misbehaving container. Does docker ps show it Up? No, it exited: run docker ps -a and read the exit code. Exit 1 means the app crashed, and docker logs has the traceback; exit 137 means it was killed from outside, so check docker inspect for OOMKilled. Yes, but nothing responds: what does curl get? A reset or empty reply means the app is bound to 127.0.0.1, so fix the listen address; refused outright means no or the wrong -p mapping, so check the PORTS column; still unclear, docker exec -it into a shell and look from the inside.](../../images/debugging/triage.svg){ width="900" }
@@ -35,7 +35,7 @@ Your container fails in one of two failure modes, and they call for different di
 
 ## Failure Mode One: The Container Exits Immediately
 
-Start with the obvious check: does `docker ps` even show the container running?
+The first check is whether `docker ps` lists the container at all:
 
 ``` bash title="It's Not There"
 docker ps
@@ -43,7 +43,7 @@ docker ps
 # (nothing)
 ```
 
-An empty list doesn't mean the container never existed. `docker ps` only shows what's *currently running*, and for a container that's supposed to stay up, not being there is itself the diagnosis: it started and then died. The next command tells you what it left behind:
+An empty list doesn't mean the container never existed. `docker ps` shows only *running* containers, so a container that should stay up and isn't listed has started and then stopped. `-a` includes stopped containers, with how each one ended:
 
 ✅ **Safe (Read-Only):**
 
@@ -53,85 +53,100 @@ docker ps -a
 # 7f8e9d0c1b2a   my-api:1.0   "python app.py"   Exited (1) 4 seconds ago    my-api-dev
 ```
 
-The exit code in parentheses is your first clue: `Exited (1)` means the process ran and errored out; `Exited (137)` usually means something outside the container killed it (often an out-of-memory kill). For the 137 case, `docker inspect` can confirm the kill was memory-related without any guesswork:
+The number in parentheses is the process's exit code, and it's the first clue. Codes above 128 mean the process was ended by a signal, and subtracting 128 gives the signal's number:
+
+| Exit code | Meaning | Usual cause |
+|-----------|---------|-------------|
+| `0` | Finished normally | The command did its work and ended; a web app shouldn't |
+| `1` (or another low number) | The app reported an error | A crash: the logs say why |
+| `137` | Killed by `SIGKILL` (128 + 9) | Out of memory, or `docker stop` gave up waiting (below) |
+| `139` | Segmentation fault, `SIGSEGV` (128 + 11) | A crash in compiled code, often a native library |
+| `143` | Ended by `SIGTERM` (128 + 15) | A normal `docker stop` |
+
+A 137 has two common causes, and `docker inspect` tells them apart:
 
 ``` bash title="Confirm an Out-of-Memory Kill"
 docker inspect -f '{{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}' my-api-dev
 # 137 OOMKilled=true
 ```
 
-For everything else, the logs have the actual story:
+`OOMKilled=true` means the container hit its memory limit, or the host ran out of memory. `OOMKilled=false` usually means `docker stop` sent `SIGTERM`, waited 10 seconds, and then sent `SIGKILL`, because the app ignored the first signal. That happens to many apps in containers for a specific reason: the app is the container's first process, PID 1, and the kernel doesn't apply the default "terminate" action to PID 1, so a program without its own `SIGTERM` handler never stops. Running with `--init` puts a small init process in as PID 1, which passes the signal on; in a test, the same Python app then stopped at once with exit code 143 instead of waiting out the 10 seconds.
+
+For the other codes, the logs have the story:
 
 ``` bash title="Read the Crash"
 docker logs my-api-dev
 # Traceback (most recent call last):
-#   File "app.py", line 12, in <module>
-#     DATABASE_URL = os.environ["DATABASE_URL"]
-# KeyError: 'DATABASE_URL'
+#   File "/app/app.py", line 12, in <module>
+#     PAYMENTS_API_URL = os.environ["PAYMENTS_API_URL"]
+# KeyError: 'PAYMENTS_API_URL'
 ```
 
-That's the most common Day One crash, and it's not a Docker problem at all — it's [the environment variable you forgot to pass in](build_and_run.md#passing-in-what-the-image-shouldnt-contain). The container built fine, the image is fine, and the app crashes the instant it runs because a value it expects to find in its environment isn't there. (`docker inspect -f '{{.Config.Env}}' my-api-dev` shows exactly which variables the container was started with, if you want to check without restarting anything.)
+That's the most common first crash, and it isn't a Docker problem: it's [a setting that wasn't passed in](build_and_run.md#passing-in-what-the-image-shouldnt-contain). The image is fine; the app stops the moment it runs because a value it expects isn't in its environment. `docker inspect -f '{{.Config.Env}}' my-api-dev` lists the variables the container was started with.
 
-The second most common: a permission error, because [the Dockerfile switched to a non-root user](first_dockerfile.md) and that user doesn't own a directory the app tries to write to.
+The next most common is a permission error: [the Dockerfile switched to a non-root user](first_dockerfile.md), and that user doesn't own a directory the app writes to.
 
 ``` bash title="A Permission Crash"
 docker logs my-api-dev
 # PermissionError: [Errno 13] Permission denied: '/app/cache'
 ```
 
-The fix belongs in the Dockerfile, not the running container: either create that directory and hand it to `appuser` explicitly before the `USER` line switches to it, or point the app at a location it's actually allowed to write to.
+The fix belongs in the Dockerfile, not the running container: create the directory and give it to `appuser` before the `USER` line (`RUN mkdir /app/cache && chown appuser /app/cache`), or point the app at a location it may write to, such as `/tmp`.
 
-That's the first failure mode — the container never made it to `Up` at all, and the logs told you why almost every time. The second one is quieter, and the first time you hit it, more confusing: nothing in `docker ps` looks wrong.
+In the first failure mode, the container never stayed up, and its exit code and logs usually explained why. In the second, nothing in `docker ps` looks wrong.
 
 ## Failure Mode Two: It Runs, But Nothing Responds
 
+Here the container is listed and looks healthy:
+
 ``` bash title="It Looks Fine"
 docker ps
-# CONTAINER ID   IMAGE        STATUS         PORTS                    NAMES
-# 7f8e9d0c1b2a   my-api:1.0   Up 2 minutes   0.0.0.0:8000->8000/tcp   my-api-dev
+# CONTAINER ID   IMAGE        STATUS         PORTS                      NAMES
+# 7f8e9d0c1b2a   my-api:1.0   Up 2 minutes   127.0.0.1:8000->8000/tcp   my-api-dev
 ```
 
-Status says `Up`. The port mapping looks right. And `curl http://localhost:8000` fails anyway — the connection is reset, refused, or comes back empty.
+The status is `Up` and the port is published, yet `curl http://localhost:8000` fails.
 
-The single most common cause: **the app is listening on `127.0.0.1` instead of `0.0.0.0`.** Inside a container, `127.0.0.1` means "only reachable from within this exact container's own network namespace." Port publishing (`-p 8000:8000`) forwards traffic to the container's network interface, but if the app only bound to its internal loopback address, that forwarded traffic arrives at an interface nothing is listening on and gets rejected. Locally, on your laptop, this distinction never came up, because `127.0.0.1` and "reachable from outside" happened to be the same thing.
+How it fails is the clue. **"Connection reset by peer", or an empty reply, usually means the app is listening on `127.0.0.1` instead of `0.0.0.0`.** Every container has its own network namespace, with its own loopback address, so `127.0.0.1` inside the container means "this container only". A published port delivers traffic to the container's network interface, not to its loopback, so an app listening only on loopback never receives it, and the connection is dropped. On a laptop the distinction never came up, because the browser and the app shared one loopback. The fix is in the app's start command or configuration, not in Docker: listen on `0.0.0.0`, which means every interface the container has. Many frameworks' development servers default to `127.0.0.1`, for example `flask run` without `--host 0.0.0.0`.
 
-The fix is in your application's code or start command, not Docker: whatever configures the app's listen address needs to be `0.0.0.0`, not `localhost` or `127.0.0.1`. Essentials will cover why this distinction exists when it gets to Docker networking; for Day One, it's enough to know it's the first thing to check.
+**"Connection refused" or "could not connect"** usually means the port isn't published at all (no `-p`, or a different port), which the `PORTS` column shows, or the app hasn't started listening yet.
 
-That covers the two failure modes and their usual causes. Every so often, though, neither `docker logs` nor the obvious suspects tell you enough — the crash message is generic, or the app claims to be listening correctly and you still can't reach it. When explanations from the outside run out, the next move is the same either way: stop guessing and look from the inside.
+Sometimes neither the logs nor these checks explain enough: the error is generic, or the app says it's listening and still can't be reached. Then the next step is the same for both failure modes: look from inside the container.
 
 ## Getting a Shell Inside a Running Container
 
-Get inside the container and look around directly, the same way you'd SSH into a misbehaving server:
+`docker exec` runs a command inside a running container, much as SSH runs one on a server. With a shell as the command, you can look around as the app sees things:
 
-⚠️ **Caution (Modifies Nothing, But Runs Commands Inside the Container):**
+⚠️ **Caution (Runs Commands Inside the Container):**
 
 ``` bash title="Open a Shell Inside the Container"
 docker exec -it my-api-dev sh
-# / #
+# $
 ```
 
-`-it` keeps the session interactive; `sh` is the safest shell to assume exists, since not every base image ships `bash`. From inside, you're looking at exactly what the process sees:
+`-it` makes the session interactive. `sh` is the shell most likely to exist, since not every image includes `bash`. The `$` prompt shows the shell runs as the container's user, here `appuser`. From inside:
 
 ``` bash title="Check What the App Sees"
-env | grep DATABASE_URL
-# confirm the variable actually made it in
-
-ls -la /app/cache
-# confirm the directory exists and check who owns it
-
-ps aux
-# confirm the app process is actually running, not silently dead
+env | grep PAYMENTS_API_URL       # (1)!
+ls -la /app/cache                  # (2)!
+cat /proc/1/cmdline | tr '\0' ' '  # (3)!
 ```
 
-Exit with `exit` or Ctrl+D. This is a temporary session into the existing container, not a new one; nothing you do here persists once you leave unless you wrote to a mounted volume.
+1. Did the setting reach the container?
+2. Does the directory exist, and who owns it?
+3. What is PID 1, the app, actually running? Slim images often lack `ps`, but `/proc` is always there.
 
-Between the two failure modes and a shell to fall back on, that's the whole diagnostic toolkit: check whether it's even running, read what it left behind if it isn't, check whether it's actually reachable if it is, and look from the inside when the outside doesn't explain enough.
+Leave with `exit` or Ctrl+D. The session joins the existing container; it doesn't create a new one. Files changed inside stay changed for as long as the container exists, including across a restart, and disappear when it's removed.
+
+That's the diagnostic sequence: is it running? If not, what exit code and logs did it leave? If it is, is it reachable, and how does the connection fail? And when the outside doesn't explain enough, look from inside.
 
 ## Watch Out For
 
-- **Editing files inside a running container to "fix" the problem.** It might get you unstuck for five minutes, but the fix vanishes the moment the container restarts, because it never touched the image or the Dockerfile. Fix the Dockerfile, rebuild, replace the container.
-- **Assuming `docker ps` showing `Up` means the app is healthy.** It means the *process* hasn't exited — nothing more. [Verify the app actually responds](build_and_run.md#verifying-it-actually-works), don't trust the status column alone.
-- **Chasing a Docker problem that's actually an application problem.** Most Day One container failures are ordinary application bugs (a missing env var, an unhandled exception, a wrong bind address) that only *look* like container problems because the failure mode is unfamiliar.
+Three habits make debugging slower:
+
+- **Fixing the problem by editing files inside the container.** The change lives in that container's writable layer: it survives a restart but vanishes when the container is replaced, and every other container from the image still has the bug. Fix the Dockerfile or the code, rebuild, and replace the container.
+- **Taking `Up` to mean healthy.** It means the process hasn't exited, nothing more. [Send it a request](build_and_run.md#verifying-it-actually-works).
+- **Chasing a Docker problem that's an application problem.** Most first container failures are ordinary application bugs (a missing setting, an unhandled exception, the wrong listen address) that look like container problems only because the setting is unfamiliar.
 
 ## Practice Exercises
 
@@ -139,27 +154,28 @@ Between the two failure modes and a shell to fall back on, that's the whole diag
     `docker ps -a` shows your container as `Exited (1)`. What's your very next command, and what are you looking for?
 
     ??? tip "Solution"
-        `docker logs <container-name>`. Exit code `1` means the process ran and errored — the logs almost always contain a traceback or error message identifying exactly what went wrong (missing env var, unhandled exception, failed dependency), which turns "it crashed" into a specific, fixable bug.
+        `docker logs <container-name>`. Exit code `1` means the app itself reported an error, and the logs usually contain the traceback or message saying what (a missing setting, an unhandled exception, a failed dependency), which turns "it crashed" into a specific bug.
 
 ??? question "Exercise 2: The Silent Container"
-    A container shows `Up 5 minutes` and the correct port mapping, but `curl localhost:8000` gets its connection reset or comes back empty. `docker logs` shows the app started successfully. What's the first thing you check?
+    A container shows `Up 5 minutes` and the expected port mapping, but `curl localhost:8000` reports "Connection reset by peer". `docker logs` shows the app started normally. What do you check first?
 
     ??? tip "Solution"
-        Whether the app is bound to `0.0.0.0` or `127.0.0.1`/`localhost`. A connection that's accepted-then-dropped or reset, combined with clean startup logs, is the classic signature: the app is running and thinks it's listening, but it's only listening on an address unreachable from outside its own network namespace, so the traffic Docker forwards to the container gets rejected. Check the app's configuration or startup flags for its bind address.
+        Whether the app listens on `0.0.0.0` or on `127.0.0.1` (`localhost`). A reset connection plus clean startup logs is the usual sign: the app is listening, but only on the container's own loopback address, which the published port doesn't reach. The startup log often says which address it bound to, for example `Running on http://127.0.0.1:8000`; otherwise check the app's start command or configuration.
 
 ## Quick Recap
 
 | Symptom | Likely Cause | Where to Look |
 |---------|--------------|----------------|
 | Not in `docker ps`, exit code 1 | App crashed on startup | `docker logs` |
-| Not in `docker ps`, exit code 137 | Killed externally (often OOM) | `docker inspect` (`OOMKilled`), then `docker logs` |
-| `Up`, but connections reset or come back empty | App bound to `127.0.0.1` instead of `0.0.0.0` | App's listen address config |
-| `curl` refused outright | No port published, wrong mapping, or app not listening yet | `docker ps` port column, `docker logs` |
+| Exit code 137, `OOMKilled=true` | Out of memory | Memory limit or host memory |
+| Exit code 137, `OOMKilled=false`, after a 10-second `docker stop` | App ignored `SIGTERM` as PID 1 | Run with `--init`, or handle `SIGTERM` in the app |
+| `Up`, but connections reset or come back empty | App listening on `127.0.0.1` instead of `0.0.0.0` | App's listen address |
+| `curl` refused outright | No port published, wrong mapping, or app not listening yet | `PORTS` column, `docker logs` |
 | Unclear from logs alone | Need to look inside | `docker exec -it <name> sh` |
 
 ## What's Next
 
-A container that only runs on your machine hasn't solved the original problem. **[Sharing It With Your Team](sharing_with_your_team.md)** covers getting it into a registry so anyone can pull it.
+[Sharing It With Your Team](sharing_with_your_team.md) gets the image into a registry, so others can pull it.
 
 ## Further Reading
 
@@ -167,6 +183,11 @@ A container that only runs on your machine hasn't solved the original problem. *
 
 - [`docker logs` Reference](https://docs.docker.com/reference/cli/docker/container/logs/)
 - [`docker exec` Reference](https://docs.docker.com/reference/cli/docker/container/exec/)
+- [`docker run` options](https://docs.docker.com/reference/cli/docker/container/run/) — including `--init`, which adds an init process as PID 1
+
+### Deep Dives
+
+- [Processes](https://linux.bradpenney.io/essentials/processes/) — signals, `SIGTERM` versus `SIGKILL`, and exit codes on Linux
 
 ### Related Articles
 

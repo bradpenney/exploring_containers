@@ -1,7 +1,7 @@
 ---
 date: "2026-07-14 10:45"
 title: "How to Scope a Microservice: 4 Signals to Check"
-description: "Four signals that tell you a piece of a monolith is a real service boundary, not just a convenient folder — and the distributed-monolith trap that comes from ignoring them."
+description: "Four signals for judging whether part of a monolith is a real service boundary or only a folder, and the distributed monolith that results from splitting along the wrong one."
 ---
 
 # Finding the Seams: How to Scope a Microservice
@@ -26,7 +26,9 @@ description: "Four signals that tell you a piece of a monolith is a real service
     </div>
 <!-- PATHWAY_ROADMAP:END -->
 
-Open the codebase and start looking for services, and you'll find them everywhere: a folder called `billing`, a package called `notifications`, a module called `reporting`. It looks like the decomposition is already halfway done. It isn't. A folder boundary is something a developer drew for their own convenience while writing the code; a service boundary has to survive contact with data, deployment, and failure — and most folder boundaries don't.
+A monolith's codebase appears full of services: a folder called `billing`, a package called `notifications`, a module called `reporting`. The division looks half done already. But a folder boundary was drawn for convenience while writing code, and a service boundary has to hold up under data, deployment and failure, which most folder boundaries don't.
+
+The four signals below are a working heuristic for telling the two apart, drawn from the design ideas in this article's Further Reading rather than a formal method. The first carries the most weight.
 
 <figure markdown>
 ![Testing a candidate seam, a folder or a module. Signal 1: does it own its own data? No, it queries other modules' tables: distributed-monolith risk, so refactor to events first. Yes: does it clear at least one more signal, change ownership, failure isolation or load shape? Yes: a real seam, a candidate for the first slice. No: leave it in the monolith, for now.](../../images/finding_the_seams/seam_test.svg){ width="900" }
@@ -37,15 +39,15 @@ Open the codebase and start looking for services, and you'll find them everywher
 
 ### 1. Data Ownership
 
-Ask: if this piece became its own service, would it need to query another service's tables directly to do its job? If the answer is yes, it isn't a seam yet — it's two things sharing one database, which means splitting them into separate deployables adds network calls without actually decoupling anything.
+Ask: if this piece became its own service, would it need to read another service's database tables directly to do its job? If so, it isn't a seam yet. It's two things sharing one database, and splitting them into separate deployables adds network calls without separating anything.
 
 **Real seam:** a notifications module that owns its own delivery log and subscription preferences, and only ever *receives* events from the rest of the app. It never reaches back into `orders` or `users` tables directly.
 
-**Not yet a seam:** a "reporting" module that runs ad-hoc SQL joins across `orders`, `inventory`, and `users` to build a dashboard. Splitting this off means either replicating that data into its own store (real work, not a Dockerfile problem) or leaving it permanently dependent on live access to three other services' data.
+**Not yet a seam:** a "reporting" module that joins `orders`, `inventory` and `users` in SQL queries to build a dashboard. Splitting it off means either copying that data into its own store (real work, not a Dockerfile change) or leaving it permanently dependent on direct access to three other services' data.
 
 ### 2. Change Frequency and Ownership
 
-Ask: does this piece change on its own schedule, by its own team, or does it always get modified alongside the same other pieces by the same people? Code that always ships together doesn't benefit from being deployed separately; it just adds coordination overhead for no independence gained.
+Ask: does this piece change on its own schedule, by its own team, or always alongside the same other pieces, by the same people? Code that always ships together gains nothing from separate deployment, only the work of coordinating the deployments.
 
 **Real seam:** the checkout flow, owned by one team, that changes weekly for pricing and promotion logic, while the user-profile module, owned by a different team, changes maybe twice a year.
 
@@ -53,31 +55,31 @@ Ask: does this piece change on its own schedule, by its own team, or does it alw
 
 ### 3. Failure Isolation
 
-Ask: if this piece crashes or hangs, does it take down something that has nothing to do with it? That's not a hypothetical to reason about in the abstract — it's usually something you already have a war story for.
+Ask: if this piece crashes or hangs, does it take down something unrelated to it? Incident history usually answers this better than reasoning does.
 
-**Real seam:** a nightly bulk-export job that, because it runs in the same process as the web application, once ran out of memory and took the entire site down with it. That's a concrete, already-happened signal that this piece needs its own failure boundary.
+**Real seam:** a nightly bulk-export job that runs in the same process as the web application, and once ran out of memory and took the whole site down with it. That incident is concrete evidence the job needs its own failure boundary.
 
-**Not yet a seam:** two pieces that have simply never failed independently, because nobody's checked. Absence of an incident isn't evidence of isolation, just evidence you haven't looked yet.
+**Not yet established:** two pieces that have never failed independently because nobody has tested them. The absence of an incident isn't evidence of isolation; a deliberate test, such as stopping one piece's dependency in a staging environment, is.
 
 ### 4. Load Shape
 
-Ask: does this piece need to scale differently from the rest of the app, with different traffic patterns or a different resource profile (CPU-heavy vs. memory-heavy vs. bursty vs. steady)? If everything in the monolith scales together just fine today, there's no scaling argument for splitting it, even if one exists later.
+Ask: does this piece need to scale differently from the rest of the app, with different traffic or a different resource profile (CPU-heavy or memory-heavy, bursty or steady)? If the whole monolith scales together without trouble today, there's no scaling argument for splitting it yet.
 
 **Real seam:** image or video processing that spikes hard and briefly, sitting inside an otherwise steady, low-CPU web application. Scaling the whole monolith to handle those spikes wastes resources on the parts that never needed it.
 
 !!! tip "It's About Coherence, Not a Magic Number"
-    There's no resource threshold that marks a service as properly sized: no universal core count or memory ceiling that means you've decomposed enough. A single, well-scoped service can legitimately be resource-hungry (a video transcoder wanting 32 cores is still one coherent thing); a monolith can be resource-light and still very much be a monolith (a modest CRUD app running at 2 cores is still one process doing five unrelated jobs). What actually matters is whether the resource profile is *coherent* for one workload, or a *mismatched bundle* of several — a batch job's memory spike hiding inside an API's steady-state request, each with a different shape, sharing one container because nobody ever separated them. Coherent and heavy is fine. Mismatched and light is still a signal.
+    No core count or memory size marks a service as properly sized. A well-scoped service can be resource-hungry (a video transcoder using 32 cores is still one coherent thing), and a monolith can be light and still a monolith (a modest app on 2 cores can still be one process doing five unrelated jobs). What matters is whether the resource profile is *coherent*, one workload's shape, or a *mismatched bundle*: a batch job's memory spikes inside an API's steady request load, sharing one container because nobody separated them. Coherent and heavy is fine; mismatched and light is still a signal.
 
 ## The Trap: Cutting Along Code Convenience
 
-The seam that's easiest to find in the code (a folder, a package, a class hierarchy) is not reliably the seam that's actually there. Split along a boundary that fails all four signals above, and you get a **distributed monolith**: two or more services, deployed and scaled separately on paper, that still share a database, still change together, still fail together, and now also make network calls to talk to each other. That's strictly worse than the monolith you started with — the coupling never left, but you added latency, network failure modes, and operational overhead on top of it.
+The boundary that's easiest to see in the code (a folder, a package, a class hierarchy) often isn't a real one. Split along a boundary that fails the signals above and the result is a **distributed monolith**: services deployed and scaled separately on paper that still share a database, still change together and still fail together, and now also call each other over the network. That's worse than the original monolith: the coupling remains, with network latency, network failures and more to operate added on top.
 
-!!! danger "The Distributed Monolith Is a Known Failure Mode, Not a Rare Mistake"
-    This isn't a hypothetical edge case. It's one of the most common outcomes when a monolith gets split along whatever boundary was visually obvious in the code, without checking data ownership first. If a proposed split fails signal 1 (data ownership), the other three signals rarely save it.
+!!! warning "Check Data Ownership First"
+    The distributed monolith is a well-described failure pattern (Sam Newman's book in Further Reading discusses it), and the usual cause is splitting along a visible code boundary without checking data ownership. If a proposed split fails the first signal, the other three rarely rescue it.
 
 ## Scoring a Candidate Seam
 
-Before committing to split a piece off, check it against all four signals honestly:
+Before committing to split a piece off, check it against all four signals:
 
 <div class="grid cards two-col" markdown>
 
@@ -107,7 +109,7 @@ Before committing to split a piece off, check it against all four signals honest
 
 </div>
 
-A piece that clears data ownership and at least one other signal is a strong candidate. A piece that only clears "it's in its own folder" is not. [Containerizing the First Slice](first_slice.md) assumes you're starting with the strongest candidate you've got, not the most visually obvious one.
+A piece that passes data ownership and at least one other signal is a strong candidate; one whose only qualification is its own folder is not. [Containerizing the First Slice](first_slice.md) starts from the strongest candidate, not the most visible one.
 
 ## Practice Exercises
 
@@ -115,13 +117,13 @@ A piece that clears data ownership and at least one other signal is a strong can
     A monolith has an `email_sender` module. It owns no database tables of its own: every email it sends is triggered by reading rows directly out of the `orders` and `users` tables to decide what to send and to whom. It's touched in nearly every pull request that changes order logic. Score it against the four signals. Is it a real seam?
 
     ??? tip "Solution"
-        **Data ownership: fails.** It reads directly from other modules' tables instead of owning its own data or receiving events. **Change ownership: fails.** It's modified alongside order logic constantly, not on its own cadence. Even if failure isolation or load shape look favorable, this module fails the two heaviest-weighted signals — splitting it off today would produce a distributed monolith: a separate deployable that still needs synchronous, direct access to two other services' databases to function.
+        **Data ownership: fails.** It reads other modules' tables directly instead of owning its data or receiving events. **Change ownership: fails.** It changes with the order logic, not on its own schedule. Whatever failure isolation and load shape show, failing data ownership decides it: splitting it off today would produce a distributed monolith, a separate deployable that still needs direct access to two other services' data to work.
 
 ??? question "Exercise 2: Redesign Before Splitting"
     Using the same `email_sender` module, describe the smallest change that would make it a real seam, without yet actually splitting it into a separate service.
 
     ??? tip "Solution"
-        Change it from *pulling* data via direct queries to *reacting* to events: order logic publishes an "order placed" event with the data email_sender needs already attached, and email_sender only ever consumes those events, never queries `orders` or `users` directly. That single change (decoupling by event instead of by shared table) is what turns a failing data-ownership signal into a passing one. Only after that refactor is the module actually ready to become its own deployable — the seam has to exist in the design before it can exist as a separate container.
+        Change it from *pulling* data with direct queries to *reacting* to events: the order logic publishes an "order placed" event carrying the data `email_sender` needs, and `email_sender` only consumes those events, never querying `orders` or `users`. Inside the monolith, that can start as an in-process function call or queue; the point is that the data arrives with the event. That one change turns a failing data-ownership signal into a passing one, and only after it is the module ready to become its own deployable. The seam has to exist in the design before it can exist as a separate container.
 
 ## Quick Recap
 
@@ -134,7 +136,7 @@ A piece that clears data ownership and at least one other signal is a strong can
 
 ## What's Next
 
-Once you've got a candidate seam that clears data ownership and at least one other signal, containerize it on its own: **[Containerizing the First Slice](first_slice.md)**.
+[Containerizing the First Slice](first_slice.md) takes a candidate that passes data ownership and one other signal, and moves it into its own container.
 
 ## Further Reading
 
@@ -142,7 +144,7 @@ Once you've got a candidate seam that clears data ownership and at least one oth
 
 - [Martin Fowler: MonolithFirst](https://martinfowler.com/bliki/MonolithFirst.html) — why starting with a monolith and splitting deliberately usually beats designing microservices from scratch
 - [Martin Fowler: Bounded Context](https://martinfowler.com/bliki/BoundedContext.html) — the domain-driven-design idea underneath "data ownership" as a signal
-- [Sam Newman: *Monolith to Microservices*](https://samnewman.io/books/monolith-to-microservices/) — a full book's worth of patterns for exactly this decision; the four signals here are a starting point, this is the deep end
+- [Sam Newman: *Monolith to Microservices*](https://samnewman.io/books/monolith-to-microservices/) — a book of patterns for this decision, including the distributed monolith; the four signals here are a starting point
 
 ### Related Articles
 

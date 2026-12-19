@@ -1,7 +1,7 @@
 ---
 date: "2026-07-15 09:00"
 title: "Install Docker or Podman: No Docker Desktop Needed"
-description: "Install Docker or Podman on Linux, macOS, or Windows from the command line — no Docker Desktop. Verify it works before writing a single Dockerfile."
+description: "Install Podman or Docker from the command line on Linux, macOS or Windows, without Docker Desktop, and confirm it works before writing the first Dockerfile."
 ---
 
 # Getting Docker Running on Your Machine
@@ -27,15 +27,15 @@ description: "Install Docker or Podman on Linux, macOS, or Windows from the comm
 <!-- PATHWAY_ROADMAP:END -->
 
 !!! tip "Skip This If You Can"
-    Skip straight to [Writing Your First Dockerfile](app/first_dockerfile.md) if `docker run hello-world` already works on your machine.
+    Skip to [Writing Your First Dockerfile](app/first_dockerfile.md) if `docker run hello-world` (or `podman run hello-world`) already works.
 
-Everything from here on assumes `docker` (or `podman`) is a command you can actually run. If it already is, skip this article — the check above just told you so. If it isn't, this is the one piece of infrastructure standing between you and the rest of Day One, and it's worth setting up right the first time instead of clicking through an installer that leaves you fighting a menu-bar app later.
+The rest of Day One assumes `docker` or `podman` is a command that works. This article gets one of them installed and checked, on Linux, macOS or Windows.
 
-One thing decided upfront: everything below is command-line only. No Docker Desktop. Not because it doesn't work, but because it's a GUI-first app running a background daemon you manage by clicking, and this site teaches the tooling the way you'll actually use it elsewhere: from a terminal, with nothing to click, because that's what a remote server, a CI runner, or an SSH session gives you. What you learn here should be the same thing you do everywhere else.
+Everything below is done from the command line, without Docker Desktop. Docker Desktop is a graphical app that manages its engine for you, and two things count against it here. A server, a CI (continuous integration) runner or an SSH session has no graphical interface, so the command-line setup is the one that carries over. And Docker Desktop is free only for personal use, education, non-commercial open source, and businesses with fewer than 250 employees *and* under US$10 million in annual revenue; larger companies need a paid subscription ([Docker's license terms](https://docs.docker.com/subscription/desktop-license/)). The command-line engines below, and Podman, carry no such condition.
 
 ## Why Every OS Needs Something Different Underneath
 
-[What Is a Container, Really?](what_is_a_container.md#two-ways-to-isolate-a-program) established that a container shares the host's kernel. Linux has that kernel natively — installing Docker or Podman there is just installing a program. macOS and Windows don't have a Linux kernel at all, so on those two, "installing Docker" always means running a small Linux virtual machine somewhere underneath, whether or not the tool admits it. Docker Desktop hides that VM behind a GUI you manage with a mouse. The tools below don't hide it, and don't make you click anything to manage it — you start it, stop it, and forget about it from the same terminal you do everything else in.
+A container shares the host's kernel, as [What Is a Container, Really?](what_is_a_container.md#two-ways-to-isolate-a-program) explained. Linux has that kernel already, so installing Docker or Podman there is installing a program. macOS and Windows have no Linux kernel, so on both, running Linux containers means running a small Linux virtual machine (VM) underneath. Docker Desktop hides that VM; the tools below start and stop it with a command.
 
 <figure markdown>
 ![Three routes to the docker or podman CLI. Linux runs it on the native kernel with no VM needed. macOS uses Colima or podman machine, a small Linux VM managed from the CLI. Windows uses WSL2, a real Linux distribution running under Windows. Every route ends at a real Linux kernel.](../images/getting_docker_running/per_os.svg){ width="900" }
@@ -46,9 +46,22 @@ One thing decided upfront: everything below is command-line only. No Docker Desk
 
 === ":material-linux: Linux"
 
-    No VM required — you're already running the kernel everything else needs.
+    No VM is needed: the kernel is already there.
 
-    **Docker**, via the distribution's own package:
+    **Podman** is the simpler and safer start on Linux. It has no background service (daemon), needs no group membership, and runs containers as your own user rather than as root ("rootless"):
+
+    ``` bash title="Install Podman (Debian/Ubuntu)"
+    sudo apt update
+    sudo apt install -y podman
+    ```
+
+    ``` bash title="Install Podman (Fedora/RHEL)"
+    sudo dnf install -y podman
+    ```
+
+    Podman accepts the same commands as Docker, so every `docker` command in Day One works with `podman` in its place. Running `alias docker=podman` makes that automatic.
+
+    **Docker** comes from the distribution's own package. Its engine runs as a root service, and adding yourself to the `docker` group lets you use it without `sudo`:
 
     ``` bash title="Install Docker (Debian/Ubuntu)"
     sudo apt update
@@ -63,38 +76,27 @@ One thing decided upfront: everything below is command-line only. No Docker Desk
     sudo usermod -aG docker "$USER"
     ```
 
-    !!! warning "Log Out and Back In"
-        `usermod -aG docker` adds you to the group that can talk to Docker without `sudo` on every command — but the change doesn't apply to your *current* login session. Log out and back in (or run `newgrp docker` in your current shell) before the `docker` commands below will work without `sudo`.
+    The group change applies from your next login: log out and back in (or run `newgrp docker` in the current shell) before `docker` works without `sudo`. RHEL's own repositories don't include Docker at all, only Podman; Docker on RHEL needs Docker's own repository.
 
-    !!! info "RHEL Doesn't Ship Docker at All"
-        Unlike Fedora, RHEL's default repos don't carry Docker in any package name — RHEL's own container story is Podman, which *is* in the default repos (see below). Getting Docker itself onto RHEL means adding Docker's official repository, a bigger step than this article's "one package, one command" scope. If you're on RHEL, Podman is the path of least resistance, not just an alternative.
+    !!! danger "The `docker` Group Is Root Access"
+        Anyone in the `docker` group can start a container that mounts the host's whole filesystem and changes anything on it, so membership is equivalent to root on that machine ([Docker's documentation](https://docs.docker.com/engine/install/linux-postinstall/) says so too). That's acceptable on your own laptop. On a shared machine or a server, use Podman, or Docker's [rootless mode](https://docs.docker.com/engine/security/rootless/), instead of adding people to the group.
 
-    **Podman** is the simpler story on Linux specifically: no daemon, no group to join, one install command.
-
-    ``` bash title="Install Podman Instead (Debian/Ubuntu)"
-    sudo apt install -y podman
-    ```
-
-    ``` bash title="Install Podman Instead (Fedora/RHEL)"
-    sudo dnf install -y podman
-    ```
-
-    Pick one to start with — [Writing Your First Dockerfile](app/first_dockerfile.md) works identically either way.
+    Either tool works for [Writing Your First Dockerfile](app/first_dockerfile.md).
 
 === ":material-apple: macOS"
 
-    No Linux kernel here, so every path below runs a small VM underneath — the difference from Docker Desktop is that you drive it from the terminal, not a GUI.
+    macOS has no Linux kernel, so both options run a small Linux VM, started and stopped from the terminal. [Homebrew](https://brew.sh/) installs both.
 
-    **Docker**, via [Colima](https://github.com/abiosoft/colima) — installs the real `docker` CLI, wired into a Colima-managed VM:
+    **Docker**, through [Colima](https://github.com/abiosoft/colima), which runs the VM and the Docker engine inside it; Homebrew's `docker` package is only the command-line client:
 
     ``` bash title="Install and Start Docker via Colima (Homebrew)"
     brew install docker colima
     colima start
     ```
 
-    That's the whole setup. No account, no menu-bar icon, no GUI at any point — `colima start` brings up the VM in the background, and `docker` commands work immediately afterward.
+    `colima start` brings up the VM in the background, and `docker` commands work once it returns. No account is needed.
 
-    **Podman**, via its own VM tooling:
+    **Podman**, with its own VM command:
 
     ``` bash title="Install and Start Podman (Homebrew)"
     brew install podman
@@ -103,24 +105,23 @@ One thing decided upfront: everything below is command-line only. No Docker Desk
     ```
 
     !!! info "First Start Takes a Minute"
-        Both `colima start` and `podman machine start` need to download and boot a Linux VM image the first time. Subsequent starts are much faster — the image is cached.
+        Both `colima start` and `podman machine start` download a Linux VM image the first time, then boot it. Later starts are much faster, because the image is kept.
 
 === ":material-microsoft-windows: Windows"
 
-    The short version: get a real Linux environment running under Windows, then follow the **:material-linux: Linux** tab's instructions inside it, unchanged. There's no Windows-specific version of any of this worth learning.
+    On Windows, the command-line route is WSL2 (Windows Subsystem for Linux, version 2), which runs a real Linux distribution in a lightweight VM. Install it, then follow the **:material-linux: Linux** tab inside it, unchanged.
 
     ``` powershell title="Install WSL2 (PowerShell, as Administrator)"
     wsl --install
     ```
 
-    Restart when it asks you to. On first launch it installs Ubuntu by default and has you set up a Linux username and password — after that, you're sitting inside a genuine Linux distribution, running under Windows, not some translated or partial version of one.
+    Restart when asked. On first launch it installs Ubuntu by default and asks for a Linux username and password; after that, the Ubuntu terminal is a full Linux system with a real Linux kernel.
 
-    !!! warning "Skip Docker Desktop's WSL2 Backend"
-        Most tutorials point you toward installing Docker Desktop on the Windows side and enabling its "WSL2 backend" — that's the GUI path this site avoids. Instead, open your WSL2 distro's terminal and run the install commands from the **:material-linux: Linux** tab directly inside it. No Windows-side app required at all.
+    Many tutorials instead install Docker Desktop on the Windows side and enable its "WSL2 backend". That's the graphical route this article avoids: run the **:material-linux: Linux** tab's commands inside the Ubuntu terminal, and nothing needs installing on the Windows side.
 
 ## Confirm It Works
 
-Whichever tool you installed, one command proves the whole chain, from CLI to VM (if you needed one) to a running container:
+One command checks the whole chain, from the command-line tool through the VM (where there is one) to a running container:
 
 === "Docker"
 
@@ -144,27 +145,27 @@ Whichever tool you installed, one command proves the whole chain, from CLI to VM
     # ...
     ```
 
-    (Yes, the message still says "Docker" — it's baked into the `hello-world` image itself, not something Podman controls. The image runs identically under either tool.)
-
-If that printed the welcome message, everything downstream in Day One (building, running, debugging, sharing) works exactly as written from here.
+    The message says "Docker" under Podman too, because the text is part of the `hello-world` image. If it printed, the rest of Day One will work as written.
 
 ## Watch Out For
 
-- **"Permission denied" talking to the Docker daemon, right after install (Linux).** You added yourself to the `docker` group, but your current shell session predates that change. Log out and back in, or run `newgrp docker`.
-- **Running WSL commands from PowerShell instead of inside the Linux shell.** `wsl --install` sets up the environment; it doesn't change what shell you're typing into. Open the "Ubuntu" app from the Start menu (or type `wsl` in a terminal) to actually get the Linux prompt before running any `apt`/`docker` commands.
-- **Installing both Docker and Podman and being surprised which one answers to `docker`.** Some distributions ship a `podman-docker` package that aliases `docker` to `podman` — handy once you know it's there, confusing if you forgot you installed it. Pick one tool to learn on first; you can always add the other later.
-- **A slow or resource-starved first container on macOS.** Colima and `podman machine` both default to modest CPU/memory allocations for the VM. If things feel sluggish, `colima start --cpu 4 --memory 8` (or the equivalent `podman machine` flags) gives it more room.
+These four problems account for most failed first runs:
+
+- **"Permission denied" talking to the Docker daemon, right after install (Linux).** The shell session started before the `docker` group change. Log out and back in, or run `newgrp docker`.
+- **Running Linux commands in PowerShell.** `wsl --install` sets up Linux but doesn't change the shell you're typing into. Open the "Ubuntu" app from the Start menu, or type `wsl`, to get the Linux prompt before running `apt` or `docker`.
+- **Not knowing which tool answers to `docker`.** Fedora and RHEL offer a `podman-docker` package that makes `docker` run `podman`. It's useful once you know it's installed, and confusing if you've forgotten. `docker --version` says which one answers.
+- **A slow first container on macOS.** Colima and `podman machine` give their VM modest CPU and memory by default. `colima start --cpu 4 --memory 8` gives it more; for Podman, `podman machine set --cpus 4 --memory 8192` while the machine is stopped.
 
 ## Practice Exercises
 
 ??? question "Exercise 1: Verify and Identify"
-    Run the test container for whichever tool you installed. Without looking back at this article, explain in one sentence what actually happened between typing the command and seeing "Hello from Docker!" — naming every layer involved.
+    Run the test container with the tool you installed. Then, without looking back, explain in one sentence what happened between typing the command and seeing "Hello from Docker!", naming each layer involved.
 
     ??? tip "Solution"
-        The CLI (`docker` or `podman`) talked to a container engine — either running natively (Linux) or inside a small Linux VM (macOS, or WSL2 on Windows) — which pulled the `hello-world` image from a registry, ran it as a container, and streamed its output back to your terminal. Every OS ends up at the same place: a real Linux kernel running a real container, just with a different amount of machinery between you and it.
+        The command-line tool (`docker` or `podman`) asked a container engine, running directly on Linux or inside a Linux VM on macOS and Windows, to pull the `hello-world` image from a registry, run it as a container, and send its output back to the terminal. On every OS the container ran on a real Linux kernel; only the amount of machinery in between differs.
 
 ??? question "Exercise 2: Confirm Group Membership Took Effect (Linux only)"
-    On Linux, after adding yourself to the `docker` group and logging back in, confirm the membership actually applied — without just re-running `docker run hello-world` and hoping.
+    On Linux, after adding yourself to the `docker` group and logging back in, confirm the membership applied, without re-running `docker run hello-world` to find out.
 
     ??? tip "Solution"
         ``` bash title="Check Group Membership"
@@ -172,20 +173,20 @@ If that printed the welcome message, everything downstream in Day One (building,
         # should list "docker" among the output
         ```
 
-        If `docker` isn't listed, the login/`newgrp` step didn't take effect — log out fully (not just close the terminal window) and back in, then check again.
+        If `docker` isn't listed, the new login hasn't happened yet: log out of the desktop session completely (closing the terminal isn't enough) and back in, then check again. Podman users can skip this exercise: Podman needs no group.
 
 ## Quick Recap
 
 | OS | Tool | What Runs the Container | Install Path |
 |---|---|---|---|
-| Linux | Docker or Podman | The host kernel, directly | `apt`/`dnf` package, no VM |
+| Linux | Podman (rootless) or Docker | The host kernel, directly | `apt`/`dnf` package, no VM |
 | macOS | Docker | Colima-managed Linux VM | `brew install docker colima && colima start` |
 | macOS | Podman | `podman machine`-managed VM | `brew install podman && podman machine init && podman machine start` |
 | Windows | Docker or Podman | A real Linux distro under WSL2 | `wsl --install`, then the Linux path inside it |
 
 ## What's Next
 
-With `docker` (or `podman`) confirmed working, the path splits by your situation: **[Writing Your First Dockerfile](app/first_dockerfile.md)** if you're containerizing a single app, or **[Why the Monolith Has to Move](monolith/why_it_has_to_move.md)** if you're breaking up something bigger.
+The path now splits: [Writing Your First Dockerfile](app/first_dockerfile.md) for a single app, or [Why the Monolith Has to Move](monolith/why_it_has_to_move.md) for a monolith.
 
 ## Further Reading
 
@@ -193,7 +194,8 @@ With `docker` (or `podman`) confirmed working, the path splits by your situation
 
 - [Docker Engine Install Docs](https://docs.docker.com/engine/install/) — official, distro-by-distro install instructions
 - [Podman Installation](https://podman.io/docs/installation) — official install instructions, all platforms
-- [Colima](https://github.com/abiosoft/colima) — the CLI-first Docker runtime for macOS this article uses
+- [Colima](https://github.com/abiosoft/colima) — the command-line container runtime for macOS used above
+- [Docker: Rootless mode](https://docs.docker.com/engine/security/rootless/) — running the Docker engine without root
 - [Install WSL](https://learn.microsoft.com/en-us/windows/wsl/install) — Microsoft's official WSL2 setup guide
 
 ### Related Articles

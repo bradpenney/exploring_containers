@@ -1,0 +1,14 @@
+[
+ {"cmd": "docker build -t my-api:1.0 ."},
+ {"pause": 0.4},
+ {"output": "[+] Building 9.6s (11/11) FINISHED\n => [1/6] FROM docker.io/library/python:3.14-slim\n => [2/6] WORKDIR /app\n => [3/6] COPY requirements.txt .\n => [4/6] RUN pip install --no-cache-dir -r requirements.txt\n => [5/6] COPY . .\n => [6/6] RUN useradd --create-home appuser\n => exporting to image\n => => naming to docker.io/library/my-api:1.0\n"},
+ {"pause": 1.0},
+ {"cmd": "docker run -d -p 127.0.0.1:8000:8000 --name my-api-dev my-api:1.0"},
+ {"pause": 0.3},
+ {"output": "ae294c724dba0ef55e6911c955422add8b565d73c13f6b25d6f5b813401788bd\n"},
+ {"pause": 1.0},
+ {"cmd": "docker ps --filter name=my-api-dev"},
+ {"pause": 0.3},
+ {"output": "CONTAINER ID   IMAGE        COMMAND           STATUS         PORTS                      NAMES\nae294c724dba   my-api:1.0   \"python app.py\"   Up 1 second    127.0.0.1:8000->8000/tcp   my-api-dev\n"},
+ {"pause": 2.5}
+]

@@ -6,12 +6,12 @@ description: "Two paths into containerization for developers: containerizing a s
 
 # Day One: Your App Has to Become a Container
 
-Something changed. Maybe your manager said the word "container" in a meeting and looked at you. Maybe a platform team sent an email with a deadline and the word "VMs" in the subject line. Either way, the app is no longer allowed to just run — it has to become a container, and that's now your problem.
+Containerizing an app usually starts with someone else's decision: a platform team that only runs containers, or a deadline to move off virtual machines (VMs). Either way, the app has to be packaged as a container image before anything else can happen.
 
-This section gets you there. It won't make you a Docker expert or a microservices architect by the end; that's what Essentials and the tiers beyond it are for. It will get your first container built, running, and out the door.
+Day One covers that first step: what a container is, getting the tools working, and then one of two paths. For a single app, the path ends with an image built, running, debugged and shared through a registry. For a monolith, it ends with the first piece moved out and running beside the rest.
 
 <figure markdown>
-![The Day One route. Everyone reads What Is a Container, Really? and Getting Docker Running. Then the path splits: if you own one app, Containerizing a Single App, covering the Dockerfile, build and run, debugging and sharing; if you own a monolith, Breaking Up a Monolith, covering why, seams, the first slice and the mixed state. Both paths converge on Essentials.](../images/day_one_overview/two_paths.svg){ width="900" }
+![The Day One route. Everyone reads What Is a Container, Really? and Getting Docker Running. Then the path splits: if you own one app, Containerizing a Single App, covering the Dockerfile, build and run, debugging and sharing; if you own a monolith, Breaking Up a Monolith, covering why, seams, the first slice and the mixed state. Both paths end with the app running in containers.](../images/day_one_overview/two_paths.svg){ width="900" }
 <figcaption>Two shared steps, then the path that matches what you own.</figcaption>
 </figure>
 
@@ -21,33 +21,35 @@ This section gets you there. It won't make you a Docker expert or a microservice
 
 === ":material-application: I Have One App to Containerize"
 
-    You wrote something (a web app, an API, a script that processes data on a schedule) and now it needs to run as a container so a team, a CI pipeline, or a platform can pick it up.
+    A web app, an API, or a script that processes data on a schedule now needs to run as a container, so a team, a CI (continuous integration) pipeline or a platform can run it.
 
-    - You're packaging code you already understand; the new part is the packaging
+    - The code is already understood; the new part is the packaging
     - The end state is one Dockerfile, one image, one container
     - **[Containerizing a Single App](#containerizing-a-single-app) covers this path.**
 
-=== ":material-office-building: I Inherited a Monolith That Has to Leave VMs"
+=== ":material-office-building: I Have a Monolith That Has to Leave VMs"
 
-    You've got one big application, maybe one you wrote, maybe one you didn't, and someone's decided it can no longer live on a VM. That decision usually comes with an unspoken second one: it has to start looking like more than one thing.
+    One large application, written in-house or inherited, has been told it can no longer live on a VM. That decision usually carries an unstated second one: the application should start becoming more than one thing.
 
-    - The hard part isn't Docker syntax — it's deciding where the seams are
-    - You'll containerize the whole thing before you split anything, then peel pieces off deliberately
+    - The hard part is deciding where the boundaries (the seams) are; the Docker syntax is the easy part
+    - The whole application gets containerized before anything is split off, then pieces come out one at a time
     - **[Breaking Up a Monolith](#breaking-up-a-monolith) covers this path.**
 
 ---
 
 ## What Is a Container, Really?
 
-Both paths start in the same place. Before you write a Dockerfile or draw a line through a monolith, you need the actual mental model: not "a container is a lightweight VM," which is the wrong analogy repeated so often it's practically folklore.
+Both paths start with the same idea. "A container is a lightweight VM" is the most common explanation and the source of many later surprises; the accurate model takes one short article.
 
 **[Start here: What Is a Container, Really?](what_is_a_container.md)**
 
-Then, before either path gets moving, make sure the tooling itself actually works: **[Getting Docker Running on Your Machine](getting_docker_running.md)** covers Linux, macOS, and Windows — command line only, no Docker Desktop. Skip it if `docker run hello-world` already works for you.
+Then make sure the tools work: **[Getting Docker Running on Your Machine](getting_docker_running.md)** covers Docker and Podman on Linux, macOS and Windows, from the command line, without Docker Desktop. Skip it if `docker run hello-world` (or `podman run hello-world`) already works.
 
 ---
 
 ## Containerizing a Single App
+
+The single-app path has four steps, from source code to an image a team can pull:
 
 <div class="grid cards" markdown>
 
@@ -55,25 +57,25 @@ Then, before either path gets moving, make sure the tooling itself actually work
 
     ---
 
-    Turn working code into a set of instructions Docker can follow, and learn why the order of those instructions matters more than you'd guess.
+    Turn working code into instructions for building an image, and why their order decides how fast rebuilds are.
 
 -   :material-numeric-2-circle: **[Building and Running Your Image](app/build_and_run.md)**
 
     ---
 
-    `docker build`, `docker run`, and the gap between "the build succeeded" and "the app actually works."
+    `docker build`, `docker run`, and the gap between "the build succeeded" and "the app works."
 
 -   :material-numeric-3-circle: **[Debugging a Container That Won't Behave](app/debugging.md)**
 
     ---
 
-    Your container exits immediately, or it runs but nothing connects. Here's how to find out why.
+    A container that exits immediately, or runs but doesn't answer: how to find out why.
 
 -   :material-numeric-4-circle: **[Sharing It With Your Team](app/sharing_with_your_team.md)**
 
     ---
 
-    A container that only runs on your machine hasn't solved the problem yet. Get it into a registry so anyone, including a future platform, can pull it.
+    An image that exists only on one laptop helps no one else. Push it to a registry, so a team or a platform can pull it.
 
 </div>
 
@@ -81,31 +83,33 @@ Then, before either path gets moving, make sure the tooling itself actually work
 
 ## Breaking Up a Monolith
 
+The monolith path also has four steps, and stays at the level of decisions rather than distributed-systems design:
+
 <div class="grid cards" markdown>
 
 -   :material-numeric-1-circle: **[Why the Monolith Has to Move](monolith/why_it_has_to_move.md)**
 
     ---
 
-    What "get off the VMs" actually means, and why lifting the whole app into one giant container only buys you time, not the outcome anyone wants.
+    What "get off the VMs" means in practice, and why putting the whole app into one large container buys time without delivering what was asked for.
 
 -   :material-numeric-2-circle: **[Finding the Seams: How to Scope a Microservice](monolith/finding_the_seams.md)**
 
     ---
 
-    Not every function is a service waiting to happen. How to spot the boundaries that are actually there versus the ones you'd be inventing.
+    How to tell a real boundary in the code from one that would have to be invented, and why most functions shouldn't become services.
 
 -   :material-numeric-3-circle: **[Containerizing the First Slice](monolith/first_slice.md)**
 
     ---
 
-    Pick the least risky piece, cut it loose, and containerize it: proof that the approach works before you bet the rest of the monolith on it.
+    Pick the least risky piece, separate it and containerize it, to prove the approach before the rest of the monolith depends on it.
 
 -   :material-numeric-4-circle: **[Living With a Partial Migration](monolith/living_with_partial_migration.md)**
 
     ---
 
-    Six months from now you'll still have a monolith and a handful of services talking to it. That's not failure — here's how to run that state safely.
+    A monolith plus a few services calling it is the normal state for months, sometimes years. How to run that mix safely.
 
 </div>
 
@@ -113,4 +117,4 @@ Then, before either path gets moving, make sure the tooling itself actually work
 
 ## What's Next
 
-Read **[What Is a Container, Really?](what_is_a_container.md)** first regardless of which path you're on, then confirm `docker` actually works with **[Getting Docker Running on Your Machine](getting_docker_running.md)**, then follow the pathway that matches your situation.
+Start with [What Is a Container, Really?](what_is_a_container.md), whichever path applies.

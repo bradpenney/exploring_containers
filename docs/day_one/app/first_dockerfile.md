@@ -1,7 +1,7 @@
 ---
 date: "2026-07-14 09:30"
 title: "Writing Your First Dockerfile (Without the Bloat)"
-description: "Write a working Dockerfile for the app you already built — line by line, with the defaults that keep it small, cacheable, and not running as root."
+description: "A working Dockerfile for an existing app, line by line: a small official base image, layer order that keeps rebuilds fast, a .dockerignore, and a non-root user."
 ---
 
 # Writing Your First Dockerfile
@@ -34,21 +34,21 @@ Working code that runs fine on one machine is the easy part. The moment someone 
 A Dockerfile is the fix: a plain-text list of instructions that tells Docker exactly how to build an image containing your app and everything it needs to run. Not a script that Docker executes top to bottom like a shell script — a series of layered steps, each one building on the last.
 
 !!! tip "Docker or Podman? Everything Here Works with Both"
-    Day One teaches with `docker` commands because Docker is what you're most likely to meet first at work. But [Podman](https://podman.io/) deserves your attention early: it runs containers **without a root daemon** and **rootless by default** — the security posture this site teaches as the standard, built in rather than bolted on. Its CLI is deliberately Docker-compatible: every command in this pathway works with `podman` swapped in for `docker` (and `alias docker=podman` is a common, supported setup). Even the Dockerfile format is shared — Podman builds the same file, unchanged. [Getting Docker Running on Your Machine](../getting_docker_running.md) covers installing either one; Essentials will cover Podman's own concepts properly (rootless containers, pods, systemd integration). Nothing you learn here locks you into Docker.
+    Day One uses `docker` commands because Docker is the tool most workplaces meet first. [Podman](https://podman.io/) is worth knowing from the start: it has **no root daemon** and runs containers **rootless by default**, as your own user rather than root, which is the security standard this site teaches. Its commands match Docker's, so every command in this path works with `podman` in place of `docker` (`alias docker=podman` is a common setup), and it builds the same Dockerfile unchanged. [Getting Docker Running on Your Machine](../getting_docker_running.md) installs either one.
 
 ## What You'll Learn
 
-- The instructions every Dockerfile needs, and what each one actually does
-- Why your `FROM` line almost never needs to be a full operating system
-- Why instruction *order* affects how fast your builds are
-- The non-root default you should reach for from day one, not bolt on later
+- The instructions every Dockerfile needs, and what each one does
+- Why the `FROM` line rarely needs a full operating system
+- Why instruction *order* decides how fast rebuilds are
+- Running the app as a non-root user from the first Dockerfile
 
 ## The Instructions, One at a Time
 
-Here's a complete Dockerfile for a small Python API. The shape is the same whatever language you wrote your app in; only the specific commands change.
+A Dockerfile is a plain text file of instructions for building an image, read top to bottom. Here's a complete one for a small Python API; for another language the shape is the same and only the commands change.
 
 ``` bash title="Dockerfile" linenums="1"
-FROM python:3.12-slim  # (1)!
+FROM python:3.14-slim  # (1)!
 
 WORKDIR /app  # (2)!
 
@@ -65,61 +65,61 @@ EXPOSE 8000  # (6)!
 CMD ["python", "app.py"]  # (7)!
 ```
 
-1. The base image: a starting point, already built by someone else, that your image is layered on top of. `slim` trims the base to just what's needed, keeping the final image smaller.
-2. Every instruction after this runs from `/app` inside the image. Created automatically if it doesn't exist.
-3. Copy *only* the dependency manifest first, not the whole app yet, then install dependencies as their own layer before your code is copied in. This ordering is what makes builds fast; more on that below.
-4. Now copy the rest of your application code.
-5. Create a non-root user and switch to it for everything after this point, including the running container. The base image runs as `root` by default; you don't want your app running as root inside the container.
-6. Documents which port the app listens on. This doesn't publish the port by itself; [Building and Running Your Image](build_and_run.md) covers actually exposing it.
-7. The command that runs when a container starts from this image. Runs as `appuser`, not `root`, because of the `USER` line above.
+1. The base image: an image someone else built, which this one is layered on top of. `slim` is a trimmed variant, which keeps the final image small.
+2. Every instruction after this runs in `/app` inside the image, created if it doesn't exist.
+3. Copy *only* the dependency list first, and install the dependencies as their own step before the code is copied in. This order is what makes rebuilds fast; more on that below.
+4. Now copy the rest of the application code.
+5. Create an ordinary user and switch to it for every later instruction and for the running container. Images run as `root` unless told otherwise.
+6. Records which port the app listens on. It doesn't open the port; [Building and Running Your Image](build_and_run.md) covers publishing it.
+7. The command a container runs when it starts from this image, as `appuser` because of the `USER` line.
 
-!!! warning "Non-Root Isn't Optional Advice — It's the Default"
-    A container running as root isn't automatically dangerous, but it removes a layer of protection for free. If your app has a vulnerability that lets an attacker execute code, root-in-container is one fewer thing standing between that and root-on-host in some misconfigurations. Adding two lines (`useradd` + `USER`) costs you nothing here. There's no reason to skip it, even for a first Dockerfile.
+!!! warning "Run as Non-Root From the First Dockerfile"
+    Containers run as root unless the image or the run command says otherwise, so the two lines above (`useradd` and `USER`) are the fix, not a formality. Under Docker's default setup, root in a container is the host's root user with some privileges removed: if an attacker gets code running in the app and then escapes the container, they're root on the host. Running the app as an ordinary user removes that step. Podman's rootless mode adds a second safeguard, mapping even the container's root to your own unprivileged user on the host, but the image should still not rely on it.
 
 ## Choosing a Base Image: You Don't Need an Operating System
 
-If you've never written a Dockerfile before, the first instinct is usually to reach for the operating system you already know: `FROM ubuntu:22.04`, then `RUN apt-get update && apt-get install -y python3 python3-pip`, and build up from there the way you'd set up a real server. It feels familiar. It's also the single most common, and most expensive, mistake a first Dockerfile makes.
+A common first Dockerfile starts from a familiar operating system: `FROM ubuntu:24.04`, then `RUN apt-get update && apt-get install -y python3 python3-pip`, building up the way a server would be set up. It works, and it produces an image nearly four times larger than it needs to be.
 
-Remember [what a container actually is](../what_is_a_container.md#two-ways-to-isolate-a-program): a process borrowing the host's kernel, not a machine that needs its own operating system installed on it. Your base image doesn't need to be a general-purpose OS distribution — it needs to contain exactly enough filesystem for your process to run and nothing else. `ubuntu:22.04` ships a package manager, a full set of coreutils, and hundreds of megabytes of tools your app will never call. None of that helps your app start faster or run better. All of it is now something you have to pull, store, scan for vulnerabilities, and patch, for zero benefit to the one process you actually care about.
+A container is [a process using the host's kernel](../what_is_a_container.md#two-ways-to-isolate-a-program), so its image needs only the files that process uses, not a general-purpose OS. The Ubuntu base itself is small (81 MB), but installing Python through `apt` brings compilers, headers and other packages the app never calls: in a test build, 574 MB in all. Every one of those megabytes is pulled, stored, scanned for vulnerabilities and patched, for no benefit to the app.
 
 <figure markdown>
 ![Two images drawn to scale. FROM ubuntu:22.04, about 700 MB or more: a full OS with a package manager, coreutils and hundreds of unused tools, then apt-installed Python and build tools you forgot to clean up, then your app. FROM python:3.12-slim, about 130 MB: a trimmed Debian base with Python already built, then your app. Every extra megabyte is pulled, stored and scanned.](../../images/first_dockerfile/base_images.svg){ width="900" }
 <figcaption>Most of the size comes from the base you choose.</figcaption>
 </figure>
 
-The fix is what the Dockerfile above already does: start from an **official language image** instead. `python:3.12-slim`, `node:20-slim`, and their equivalents for every major language are maintained by the language project or Docker itself, and contain exactly the runtime plus a trimmed set of supporting OS packages — nothing you'd need to `apt-get install` by hand, and nothing extra hanging around as attack surface. `FROM python:3.12-slim` isn't a style choice at the top of this article's Dockerfile; it's already the answer to "which OS do I need," and the answer is *as little as possible*.
+The Dockerfile above starts from an **official language image** instead. `python:3.14-slim`, `node:26-slim` and their equivalents for other languages are Docker Official Images, maintained by Docker together with each language's maintainers. They contain the language runtime, already built, on a trimmed Debian base: 149 MB for `python:3.14-slim`, with nothing to `apt-get install` by hand. The `FROM` line answers "which operating system?" with as little as possible.
 
 !!! info "The Suffix Ladder: -slim, -alpine, and Beyond"
-    Official language images usually come in a few sizes. `-slim` (used throughout this article) is the sensible Day One default: small, but still built on a real Debian base with a shell and a package manager, which matters because [Debugging a Container That Won't Behave](debugging.md) relies on being able to `docker exec -it` into a container and get a shell. `-alpine` variants are smaller still, but swap in a different C library (`musl` instead of `glibc`), which occasionally breaks compiled dependencies in ways that are genuinely confusing to debug on your first Dockerfile — worth knowing it exists, not worth reaching for yet. Squeezing an image down further than that (multi-stage builds, distroless images with no shell at all) is real production optimization, and it's exactly where Mastery picks this up once you're optimizing for size and attack surface instead of just getting something working.
+    Official language images usually come in a few variants. `-slim`, used throughout this article, is a sound default: small, but still a Debian base with a shell and a package manager, which [Debugging a Container That Won't Behave](debugging.md) relies on when it opens a shell inside a container. `-alpine` variants are smaller, but use a different C library (`musl` instead of `glibc`), which sometimes breaks compiled dependencies in confusing ways. Smaller still are multi-stage builds, which compile in one image and copy only the result into another, and "distroless" images, which have no shell at all; both trade easy debugging for size and a smaller attack surface.
 
 ## Why Instruction Order Matters
 
-Docker builds an image in layers, and it caches each layer. If a layer hasn't changed since the last build, Docker reuses it instead of rebuilding it. That's *why* the Dockerfile above copies `requirements.txt` and installs dependencies **before** copying the rest of the code.
+Each instruction in a Dockerfile produces a layer, and the builder caches each one. If an instruction and everything it depends on are unchanged since the last build, the cached layer is reused. That's why the Dockerfile above copies `requirements.txt` and installs dependencies **before** copying the rest of the code.
 
-Picture the alternative, copying everything first and installing dependencies after:
+The alternative copies everything first and installs dependencies after:
 
-``` dockerfile title="The Slow Way — Don't Do This"
-FROM python:3.12-slim
+``` dockerfile title="The Slow Way: Don't Do This"
+FROM python:3.14-slim
 WORKDIR /app
 COPY . .
 RUN pip install --no-cache-dir -r requirements.txt
 CMD ["python", "app.py"]
 ```
 
-Change one line of application code, rebuild, and Docker sees the `COPY . .` layer changed, which invalidates every layer after it, including the dependency install. You'd reinstall every dependency on every single code change, even though none of them actually changed.
+Change one line of application code and rebuild, and the `COPY . .` layer has changed, which invalidates every layer after it, including the dependency install. Every code change reinstalls every dependency, though none of them changed.
 
-Here's the same edit hitting both orderings — where the cache breaks is the whole difference:
+The same edit against both orderings shows where the cache breaks:
 
 <figure markdown>
 ![The same edit to app.py against two Dockerfile orderings. With dependencies copied first: FROM, COPY requirements.txt and RUN pip install stay cached; only COPY . . and RUN useradd rebuild, in seconds. With everything copied first: FROM stays cached, but COPY . . rebuilds and so does RUN pip install, reinstalling every dependency every time, in minutes. Order layers from least to most frequently changed.](../../images/first_dockerfile/layer_cache.svg){ width="900" }
 <figcaption>Same edit, same Dockerfile lines, different order: seconds against minutes.</figcaption>
 </figure>
 
-Copying the dependency manifest first means that layer only invalidates when your dependencies *actually* change. Everyday code edits skip straight to the fast part. This is a Day One–level heads-up, not the full picture; Essentials will go deep on how Docker decides what to invalidate, and how to structure larger builds around it, when it covers image layers and caching.
+With the dependency list copied first, the install layer is rebuilt only when the dependencies change, and everyday code edits rebuild in seconds. The general rule: order instructions from the least often changed to the most.
 
 ## Keep the Build Context Small
 
-`docker build` sends everything in your project directory to Docker as the "build context": your `.git` folder, virtual environments, and anything else sitting nearby, unless you tell it not to. A `.dockerignore` file excludes what shouldn't make the trip:
+`docker build` sends the whole project directory to the builder as the "build context": the `.git` folder, virtual environments and anything else there, unless told otherwise. A `.dockerignore` file, which Podman also reads, lists what to leave out:
 
 ``` text title=".dockerignore"
 .git
@@ -129,14 +129,16 @@ __pycache__/
 .env
 ```
 
-That last line matters beyond speed: `.env` files often hold secrets. `.dockerignore` keeps them out of the build context entirely, so there's no chance of a stray `COPY . .` baking a credential into an image layer — where it would sit, readable, in every place that image ever gets pulled.
+The last line matters beyond speed: `.env` files often hold secrets. Leaving them out of the build context means `COPY . .` can't copy a credential into an image layer, where anyone who pulls the image could read it.
 
 ## Watch Out For
 
-- **Starting from a general-purpose OS image (`ubuntu`, `debian`, `centos`) instead of a language-specific one.** It's a bigger download, a slower build, and more attack surface for the exact same running app — see [Choosing a Base Image](#choosing-a-base-image-you-dont-need-an-operating-system) above.
-- **Using `:latest` as your base image tag.** `python:3.12-slim` is reproducible; `python:latest` will quietly become a different image every time it's rebuilt, weeks or months from now, and break in ways that are hard to trace back to "the base image changed."
-- **Baking in secrets.** API keys, database passwords, and tokens don't belong in a `COPY`'d file or a hardcoded `ENV` line — they end up permanently in the image's layers, extractable by anyone who can pull it. [Building and Running Your Image](build_and_run.md) covers passing them in at runtime instead.
-- **Forgetting `EXPOSE` doesn't publish anything.** It's documentation for humans and other tooling — the actual port mapping happens when you run the container, not when you build it.
+Four mistakes account for most first-Dockerfile problems:
+
+- **Starting from a general-purpose OS image (`ubuntu`, `debian`) instead of a language image.** A bigger download, a slower build and more to patch, for the same running app; see [Choosing a Base Image](#choosing-a-base-image-you-dont-need-an-operating-system) above.
+- **Using `:latest`, or no tag, for the base image.** `python:latest` becomes Python 3.15 one day without warning. `python:3.14-slim` holds the Python version, though the tag still moves to new patch releases and Debian updates; tags are labels that can be moved. Only a digest, `python:3.14-slim@sha256:…`, names one exact image, and production builds should use one.
+- **Baking in secrets.** API keys, passwords and tokens don't belong in a copied file or an `ENV` line: they stay in the image's layers, readable by anyone who can pull it. [Building and Running Your Image](build_and_run.md) covers supplying them when the container runs.
+- **Expecting `EXPOSE` to publish a port.** It's documentation for people and tools; the port is published when the container runs, not when the image is built.
 
 ## Practice Exercises
 
@@ -152,11 +154,11 @@ That last line matters beyond speed: `.env` files often hold secrets. `.dockerig
     CMD ["python3", "app.py"]
     ```
 
-    It works, but the image is over 500MB for a script with two dependencies. Fix the `FROM` line and explain what you removed.
+    It works, but the image is over 500 MB for a script with two dependencies. Rewrite it from a better `FROM` line and explain what you removed.
 
     ??? tip "Solution"
         ``` dockerfile title="Dockerfile" linenums="1"
-        FROM python:3.12-slim
+        FROM python:3.14-slim
         WORKDIR /app
         COPY requirements.txt .
         RUN pip install --no-cache-dir -r requirements.txt
@@ -164,49 +166,48 @@ That last line matters beyond speed: `.env` files often hold secrets. `.dockerig
         CMD ["python", "app.py"]
         ```
 
-        Swapping `ubuntu:22.04` + a manual `apt-get install` for `python:3.12-slim` removes an entire general-purpose OS's worth of unused packages, along with the `apt-get update` cache and package manager metadata that `apt-get install` leaves behind. The official Python image already contains exactly the runtime this script needs, maintained and patched by people whose job is maintaining it, instead of a pile of packages you now own.
+        Replacing `ubuntu:22.04` and the `apt-get install` with `python:3.14-slim` removes the packages `apt` pulled in alongside Python (compilers, headers, documentation) and the package lists `apt-get update` left behind. The official image already contains the Python runtime, maintained and patched by its maintainers rather than by you. The rewrite also copies `requirements.txt` first, for the caching reason in the next section, and `--no-cache-dir` stops `pip` keeping its download cache in the image.
 
 ??? question "Exercise 2: Fix the Cache-Busting Dockerfile"
     You're handed this Dockerfile for a Node.js app:
 
     ``` dockerfile title="Dockerfile"
-    FROM node:20-slim
+    FROM node:26-slim
     WORKDIR /app
     COPY . .
     RUN npm install
     CMD ["node", "server.js"]
     ```
 
-    Rewrite it so that editing `server.js` doesn't force `npm install` to rerun.
+    Rewrite it so that editing `server.js` doesn't make the dependency install run again.
 
     ??? tip "Solution"
         ``` dockerfile title="Dockerfile" linenums="1"
-        FROM node:20-slim
+        FROM node:26-slim
         WORKDIR /app
         COPY package*.json ./
-        RUN npm install
+        RUN npm ci --omit=dev
         COPY . .
         CMD ["node", "server.js"]
         ```
 
-        Copying `package.json` and `package-lock.json` first means the `npm install` layer only invalidates when dependencies change, not on every source edit.
+        Copying `package.json` and `package-lock.json` first means the install layer is rebuilt only when dependencies change, not on every source edit. The rewrite also switches to `npm ci`, which installs exactly the versions in `package-lock.json` and fails if the lock file is missing or out of date, where `npm install` may update it; that's what makes builds repeatable. `--omit=dev` leaves out development-only packages.
 
 ??? question "Exercise 3: Add the Non-Root Default"
-    Add a non-root user to the fixed Dockerfile from Exercise 1, and make sure the app actually runs as that user.
+    Make the fixed Dockerfile from Exercise 2 run the app as a non-root user.
 
     ??? tip "Solution"
         ``` dockerfile title="Dockerfile" linenums="1"
-        FROM node:20-slim
+        FROM node:26-slim
         WORKDIR /app
         COPY package*.json ./
-        RUN npm install
+        RUN npm ci --omit=dev
         COPY . .
-        RUN useradd --create-home appuser
-        USER appuser
+        USER node
         CMD ["node", "server.js"]
         ```
 
-        `USER appuser` has to come after the files are in place and dependencies are installed: anything that needs write access to `/app` (like `npm install`) should still run before you drop privileges, unless you've explicitly given `appuser` ownership of those files.
+        The official Node images already include an ordinary user named `node` (UID 1000), so there's no need to create one; for an image without one, `RUN useradd --create-home appuser` as in the Python example. `USER` comes after the install, because `npm ci` writes to `/app`. The copied files stay owned by `root`, so the app can read them but not write to `/app`; [Debugging a Container That Won't Behave](debugging.md) shows what that looks like when an app needs to write. Running `docker run --rm IMAGE id` confirms the user: `uid=1000(node)`.
 
 ## Quick Recap
 
@@ -216,13 +217,13 @@ That last line matters beyond speed: `.env` files often hold secrets. `.dockerig
 | `WORKDIR` | Sets the working directory for every instruction after it |
 | `COPY` | Copies files from your machine into the image |
 | `RUN` | Executes a command while building the image (installs, setup) |
-| `USER` | Switches the user the rest of the instructions — and the running container — run as |
+| `USER` | Sets the user for later instructions and for the running container |
 | `EXPOSE` | Documents which port the app listens on |
 | `CMD` | The command that runs when a container starts |
 
 ## What's Next
 
-You've got a Dockerfile. Now build an image from it and actually run it: **[Building and Running Your Image](build_and_run.md)**.
+[Building and Running Your Image](build_and_run.md) turns this Dockerfile into an image and runs it.
 
 ## Further Reading
 
@@ -230,6 +231,7 @@ You've got a Dockerfile. Now build an image from it and actually run it: **[Buil
 
 - [Dockerfile Reference](https://docs.docker.com/reference/dockerfile/) — every instruction, in full
 - [Docker Build Best Practices](https://docs.docker.com/build/building/best-practices/) — the official guidance this article's defaults are drawn from
+- [npm ci](https://docs.npmjs.com/cli/commands/npm-ci/) — how it differs from `npm install`
 
 ### Related Articles
 
