@@ -23,7 +23,7 @@ description: "What a container is: an ordinary process on the host kernel, isola
 
         [Start the deep dive →](what_is_a_container.md)
 
-    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 10 of 17
+    -   :material-chip: __How Modern Software Really Runs on a CPU__ — step 10 of 16
 
         ---
 

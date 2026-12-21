@@ -1,0 +1,63 @@
+[
+  {
+    "slug": "breaking-up-a-monolith",
+    "title": "Breaking Up a Monolith",
+    "icon": ":material-source-fork:",
+    "steps": [
+      {
+        "title": "Why the Monolith Has to Move",
+        "path": "day_one/monolith/why_it_has_to_move.md"
+      },
+      {
+        "title": "Finding the Seams: How to Scope a Microservice",
+        "path": "day_one/monolith/finding_the_seams.md"
+      },
+      {
+        "title": "Containerizing the First Slice",
+        "path": "day_one/monolith/first_slice.md"
+      },
+      {
+        "title": "Living With a Partial Migration",
+        "path": "day_one/monolith/living_with_partial_migration.md"
+      }
+    ]
+  },
+  {
+    "slug": "containerizing-a-single-app",
+    "title": "Containerizing a Single App",
+    "icon": ":material-package-variant-closed:",
+    "steps": [
+      {
+        "title": "Writing Your First Dockerfile",
+        "path": "day_one/app/first_dockerfile.md"
+      },
+      {
+        "title": "Building and Running Your Image",
+        "path": "day_one/app/build_and_run.md"
+      },
+      {
+        "title": "Debugging a Container That Won't Behave",
+        "path": "day_one/app/debugging.md"
+      },
+      {
+        "title": "Sharing It With Your Team",
+        "path": "day_one/app/sharing_with_your_team.md"
+      }
+    ]
+  },
+  {
+    "slug": "your-app-has-to-become-a-container",
+    "title": "Your App Has to Become a Container",
+    "icon": ":material-docker:",
+    "steps": [
+      {
+        "title": "What Is a Container, Really?",
+        "path": "day_one/what_is_a_container.md"
+      },
+      {
+        "title": "Getting Docker Running on Your Machine",
+        "path": "day_one/getting_docker_running.md"
+      }
+    ]
+  }
+]
