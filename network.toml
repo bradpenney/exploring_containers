@@ -1,0 +1,8 @@
+# This site's place in the bradpenney.io network. exploring-toolkit network build
+# turns it, with the toolkit's site registry, into snippets/network.md.
+id = "containers"
+
+[reasons]  # why this site links each sibling on its track; others use the registry blurb
+linux = "the namespaces and cgroups a container is actually built from"
+kubernetes = "the orchestrator that consumes containers as its unit of deployment"
+gitops = "how a built image feeds into a Flux-managed deployment pipeline"

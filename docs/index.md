@@ -43,11 +43,7 @@ Containers sit in the middle of the stack. Below them are the Linux kernel featu
 
 ## Part of the BradPenney.io Network
 
-This site is part of a family of progressive technical learning resources:
-
-- [Exploring Linux](https://linux.bradpenney.io) — the namespaces and cgroups a container is actually built from
-- [Exploring Kubernetes](https://k8s.bradpenney.io) — the orchestrator that consumes containers as its unit of deployment
-- [Exploring GitOps](https://gitops.bradpenney.io) — how a built image feeds into a Flux-managed deployment pipeline
+--8<-- "snippets/network.md"
 
 ## Subscribe by RSS
 
