@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Two stacks on the same physical hardware. A virtual machine runs your app on a full guest OS with its own kernel, on a hypervisor: a whole computer, emulated, that boots in seconds and weighs gigabytes. A container runs your app through a container runtime directly on the shared host kernel: a process with walls around it, that starts in milliseconds and weighs megabytes.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="450" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">A VM brings its own kernel; a container borrows the host's</text>
+<ellipse cx="464.0" cy="435.0" rx="380.0" ry="7.2" fill="#000" fill-opacity="0.4"/>
+<polygon points="90.0,394.0 810.0,394.0 838.0,376.0 118.0,376.0" fill="#808895"/>
+<rect x="90.0" y="394.0" width="720.0" height="36.0" fill="#4a5568"/>
+<rect x="90.0" y="394.0" width="720.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="810.0,430.0 810.0,394.0 838.0,376.0 838.0,412.0" fill="#282e39"/>
+<text x="470.0" y="412.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Physical hardware</text>
+<text x="230.0" y="92.0" font-size="14" fill="#4299e1" text-anchor="middle" font-weight="bold">Virtual machine</text>
+<polygon points="110.0,330.0 350.0,330.0 371.0,316.5 131.0,316.5" fill="#777d85"/>
+<rect x="110.0" y="330.0" width="240.0" height="40.0" fill="#3e4652"/>
+<rect x="110.0" y="330.0" width="240.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="350.0,370.0 350.0,330.0 371.0,316.5 371.0,356.5" fill="#22262d"/>
+<text x="240.0" y="355.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Hypervisor</text>
+<polygon points="110.0,240.0 350.0,240.0 371.0,226.5 131.0,226.5" fill="#6587a2"/>
+<rect x="110.0" y="240.0" width="240.0" height="90.0" fill="#24547b"/>
+<rect x="110.0" y="240.0" width="240.0" height="90.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="350.0,330.0 350.0,240.0 371.0,226.5 371.0,316.5" fill="#132e43"/>
+<text x="240.0" y="290.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Full guest OS (own kernel)</text>
+<polygon points="110.0,194.0 350.0,194.0 371.0,180.5 131.0,180.5" fill="#67937a"/>
+<rect x="110.0" y="194.0" width="240.0" height="46.0" fill="#276642"/>
+<rect x="110.0" y="194.0" width="240.0" height="46.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="350.0,240.0 350.0,194.0 371.0,180.5 371.0,226.5" fill="#153824"/>
+<text x="240.0" y="222.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Your app</text>
+<text x="670.0" y="92.0" font-size="14" fill="#48bb78" text-anchor="middle" font-weight="bold">Container</text>
+<polygon points="530.0,330.0 830.0,330.0 851.0,316.5 551.0,316.5" fill="#897ba6"/>
+<rect x="530.0" y="330.0" width="300.0" height="40.0" fill="#574380"/>
+<rect x="530.0" y="330.0" width="300.0" height="40.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="830.0,370.0 830.0,330.0 851.0,316.5 851.0,356.5" fill="#2f2446"/>
+<text x="690.0" y="355.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Host kernel (shared)</text>
+<polygon points="560.0,294.0 800.0,294.0 821.0,280.5 581.0,280.5" fill="#838a96"/>
+<rect x="560.0" y="294.0" width="240.0" height="36.0" fill="#4f5969"/>
+<rect x="560.0" y="294.0" width="240.0" height="36.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="800.0,330.0 800.0,294.0 821.0,280.5 821.0,316.5" fill="#2b3039"/>
+<text x="690.0" y="317.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Container runtime</text>
+<polygon points="590.0,248.0 770.0,248.0 791.0,234.5 611.0,234.5" fill="#67937a"/>
+<rect x="590.0" y="248.0" width="180.0" height="46.0" fill="#276642"/>
+<rect x="590.0" y="248.0" width="180.0" height="46.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="770.0,294.0 770.0,248.0 791.0,234.5 791.0,280.5" fill="#153824"/>
+<text x="690.0" y="276.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Your app</text>
+<text x="240.0" y="150.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">a whole computer, emulated</text>
+<text x="690.0" y="196.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">a process with walls around it</text>
+<text x="690.0" y="214.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">starts in milliseconds, weighs megabytes</text>
+<text x="240.0" y="168.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">boots in seconds, weighs gigabytes</text>
+</svg>

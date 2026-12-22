@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>The estate during a partial migration. Users reach the core monolith, pinned at 2.4. It calls notifications, pinned 1.3, and exports, pinned 2.1, synchronously, each call with a timeout and a fallback; it sends events to reporting, pinned 0.9. A service map, kept current, describes every box and arrow.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="430" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">The mixed estate: every arrow has a contract, every box a pinned version</text>
+<circle cx="90" cy="250" r="22" fill="url(#eball)"/>
+<text x="90.0" y="292.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Users</text>
+<line x1="114.0" y1="250.0" x2="196.0" y2="250.0" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<ellipse cx="304.0" cy="305.0" rx="110.0" ry="7.2" fill="#000" fill-opacity="0.4"/>
+<polygon points="200.0,200.0 380.0,200.0 408.0,182.0 228.0,182.0" fill="#6587a2"/>
+<rect x="200.0" y="200.0" width="180.0" height="100.0" fill="#24547b"/>
+<rect x="200.0" y="200.0" width="180.0" height="100.0" fill="url(#gloss)" opacity="0.6"/>
+<polygon points="380.0,300.0 380.0,200.0 408.0,182.0 408.0,282.0" fill="#132e43"/>
+<text x="304.0" y="236.0" font-size="13" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Monolith (core)</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="296.0" y="262.0" font-size="12" fill="#fbbf24" text-anchor="middle" font-weight="normal">pinned 2.4</text>
+<path d="M415,220.0 C520,220.0 520,150 616,150" fill="none" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text paint-order="stroke" stroke="#252c39" stroke-width="5" stroke-linejoin="round" x="518.0" y="140.0" font-size="10" fill="#9f7aea" text-anchor="middle" font-weight="normal" font-style="italic">sync call + timeout + fallback</text>
+<rect x="620" y="122" width="220" height="56" rx="10" fill="#9f7aea" fill-opacity="0.15" stroke="#9f7aea" stroke-width="2"/>
+<text x="730.0" y="144.0" font-size="13" fill="#9f7aea" text-anchor="middle" font-weight="bold">notifications</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="730.0" y="164.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">pinned 1.3</text>
+<path d="M415,250.0 C520,250.0 520,270 616,270" fill="none" stroke="#38b2ac" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#arrow)"/>
+<text paint-order="stroke" stroke="#252c39" stroke-width="5" stroke-linejoin="round" x="518.0" y="260.0" font-size="10" fill="#38b2ac" text-anchor="middle" font-weight="normal" font-style="italic">events</text>
+<rect x="620" y="242" width="220" height="56" rx="10" fill="#38b2ac" fill-opacity="0.15" stroke="#38b2ac" stroke-width="2"/>
+<text x="730.0" y="264.0" font-size="13" fill="#38b2ac" text-anchor="middle" font-weight="bold">reporting</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="730.0" y="284.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">pinned 0.9</text>
+<path d="M415,280.0 C520,280.0 520,390 616,390" fill="none" stroke="#9f7aea" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text paint-order="stroke" stroke="#252c39" stroke-width="5" stroke-linejoin="round" x="518.0" y="408.0" font-size="10" fill="#9f7aea" text-anchor="middle" font-weight="normal" font-style="italic">sync call + timeout + fallback</text>
+<rect x="620" y="362" width="220" height="56" rx="10" fill="#9f7aea" fill-opacity="0.15" stroke="#9f7aea" stroke-width="2"/>
+<text x="730.0" y="384.0" font-size="13" fill="#9f7aea" text-anchor="middle" font-weight="bold">exports</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="730.0" y="404.0" font-size="11" fill="#fbbf24" text-anchor="middle" font-weight="normal">pinned 2.1</text>
+<rect x="200" y="360" width="220" height="46" rx="10" fill="#718096" fill-opacity="0.12" stroke="#718096" stroke-width="2"/>
+<text x="310.0" y="380.0" font-size="12" fill="#e6e6e6" text-anchor="middle" font-weight="bold">Service map, kept current</text>
+<text x="310.0" y="397.0" font-size="10" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">describes every box and arrow</text>
+<text x="450.0" y="432.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">Synchronous calls get a timeout and a fallback; reporting only listens for events.</text>
+</svg>

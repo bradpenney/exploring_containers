@@ -1,0 +1,148 @@
+{
+    "version": "https://jsonfeed.org/version/1.1",
+    "title": "Exploring Containers",
+    "home_page_url": "https://containers.bradpenney.io/",
+    "feed_url": "https://containers.bradpenney.io/feed_json_updated.json",
+    "description": "Containers from first principles: what they are, the runtimes underneath them, Docker and Podman as tools, and the security/supply-chain discipline production demands.",
+    "icon": "https://containers.bradpenney.io/images/exploring_containers.png",
+    "authors": [
+        {
+            "name": "Brad Penney"
+        }
+    ],
+    "language": "en",
+    "items": [
+        {
+            "id": "https://containers.bradpenney.io/",
+            "url": "https://containers.bradpenney.io/",
+            "title": "Home",
+            "content_html": "Containers explained from the kernel up: what a container is, writing and building an image with Docker or Podman, debugging it, and moving a monolith off VMs.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-12T12:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/getting_docker_running/",
+            "url": "https://containers.bradpenney.io/day_one/getting_docker_running/",
+            "title": "Getting Docker Running on Your Machine",
+            "content_html": "Install Podman or Docker from the command line on Linux, macOS or Windows, without Docker Desktop, and confirm it works before writing the first Dockerfile.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-15T09:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/overview/",
+            "url": "https://containers.bradpenney.io/day_one/overview/",
+            "title": "Overview",
+            "content_html": "Two paths into containerization for developers: containerizing a single app for the first time, or breaking a monolith out of VMs. Start here.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T09:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/what_is_a_container/",
+            "url": "https://containers.bradpenney.io/day_one/what_is_a_container/",
+            "title": "What Is a Container, Really?",
+            "content_html": "What a container is: an ordinary process on the host kernel, isolated by namespaces and cgroups, unlike a virtual machine. Plus how an image differs from a container.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T09:15:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/app/build_and_run/",
+            "url": "https://containers.bradpenney.io/day_one/app/build_and_run/",
+            "title": "Building and Running Your Image",
+            "content_html": "docker build and docker run, the gap between a successful build and a working container, and how to pass secrets in without baking them into the image.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T09:45:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/app/debugging/",
+            "url": "https://containers.bradpenney.io/day_one/app/debugging/",
+            "title": "Debugging a Container That Won't Behave",
+            "content_html": "Diagnose a container that exits at once or runs without answering: exit codes, docker logs, docker inspect, docker exec, and an app listening on 127.0.0.1.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T10:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/app/first_dockerfile/",
+            "url": "https://containers.bradpenney.io/day_one/app/first_dockerfile/",
+            "title": "Writing Your First Dockerfile",
+            "content_html": "A working Dockerfile for an existing app, line by line: a small official base image, layer order that keeps rebuilds fast, a .dockerignore, and a non-root user.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T09:30:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/app/sharing_with_your_team/",
+            "url": "https://containers.bradpenney.io/day_one/app/sharing_with_your_team/",
+            "title": "Sharing It With Your Team",
+            "content_html": "Share a container image through a registry: name and tag it, log in with a token, push and pull, and pin the exact image by digest rather than by a tag that can move.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T10:15:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/monolith/finding_the_seams/",
+            "url": "https://containers.bradpenney.io/day_one/monolith/finding_the_seams/",
+            "title": "Finding the Seams: How to Scope a Microservice",
+            "content_html": "Four signals for judging whether part of a monolith is a real service boundary or only a folder, and the distributed monolith that results from splitting along the wrong one.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T10:45:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/monolith/first_slice/",
+            "url": "https://containers.bradpenney.io/day_one/monolith/first_slice/",
+            "title": "Containerizing the First Slice",
+            "content_html": "Move one validated piece of a monolith into its own container, run it beside the monolith, secure the calls between them, and prove it behaves the same before cutting over.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T11:00:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/monolith/living_with_partial_migration/",
+            "url": "https://containers.bradpenney.io/day_one/monolith/living_with_partial_migration/",
+            "title": "Living With a Partial Migration",
+            "content_html": "Operating a monolith and its extracted services together for the long term: a service map, pinned versions, timeouts and credentials on every call, and knowing when to stop.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T11:15:00-03:00",
+            "authors": [],
+            "tags": []
+        },
+        {
+            "id": "https://containers.bradpenney.io/day_one/monolith/why_it_has_to_move/",
+            "url": "https://containers.bradpenney.io/day_one/monolith/why_it_has_to_move/",
+            "title": "Why the Monolith Has to Move",
+            "content_html": "Why 'get the monolith off VMs' is two separate requests, what containerizing it unchanged solves and what it leaves untouched, and how to tell which request you have.",
+            "image": null,
+            "date_modified": "2026-12-22T01:07:52-04:00",
+            "date_published": "2026-07-14T10:30:00-03:00",
+            "authors": [],
+            "tags": []
+        }
+    ]
+}

@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xml-stylesheet type="text/xsl" href="rss.xsl"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    
+    <title>Exploring Containers</title>
+    <description>Containers from first principles: what they are, the runtimes underneath them, Docker and Podman as tools, and the security/supply-chain discipline production demands.</description>
+    <link>https://containers.bradpenney.io/</link>
+    <atom:link href="https://containers.bradpenney.io/feed_rss_updated.xml" rel="self" type="application/rss+xml" />
+
+    
+    <managingEditor>Brad Penney</managingEditor>
+    
+    <language>en</language>
+
+    
+    <pubDate>Tue, 22 Dec 2026 01:10:14 -0000</pubDate>
+    <lastBuildDate>Tue, 22 Dec 2026 01:10:14 -0000</lastBuildDate>
+    <ttl>1440</ttl>
+
+    
+    <generator>MkDocs RSS plugin - v1.19.0</generator>
+
+    
+    
+    <image>
+      <url>https://containers.bradpenney.io/images/exploring_containers.png</url>
+      <title>Exploring Containers</title>
+      <link>https://containers.bradpenney.io/</link>
+    </image>
+    
+
+    
+    
+    <item>
+      <title>Home</title>
+      
+      
+      
+      
+        
+      
+      <description>Containers explained from the kernel up: what a container is, writing and building an image with Docker or Podman, debugging it, and moving a monolith off VMs.</description>
+      <link>https://containers.bradpenney.io/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Getting Docker Running on Your Machine</title>
+      
+      
+      
+      
+        
+      
+      <description>Install Podman or Docker from the command line on Linux, macOS or Windows, without Docker Desktop, and confirm it works before writing the first Dockerfile.</description>
+      <link>https://containers.bradpenney.io/day_one/getting_docker_running/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/getting_docker_running/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Overview</title>
+      
+      
+      
+      
+        
+      
+      <description>Two paths into containerization for developers: containerizing a single app for the first time, or breaking a monolith out of VMs. Start here.</description>
+      <link>https://containers.bradpenney.io/day_one/overview/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/overview/</guid>
+      
+    </item>
+    
+    <item>
+      <title>What Is a Container, Really?</title>
+      
+      
+      
+      
+        
+      
+      <description>What a container is: an ordinary process on the host kernel, isolated by namespaces and cgroups, unlike a virtual machine. Plus how an image differs from a container.</description>
+      <link>https://containers.bradpenney.io/day_one/what_is_a_container/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/what_is_a_container/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Building and Running Your Image</title>
+      
+      
+      
+      
+        
+      
+      <description>docker build and docker run, the gap between a successful build and a working container, and how to pass secrets in without baking them into the image.</description>
+      <link>https://containers.bradpenney.io/day_one/app/build_and_run/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/app/build_and_run/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Debugging a Container That Won&#39;t Behave</title>
+      
+      
+      
+      
+        
+      
+      <description>Diagnose a container that exits at once or runs without answering: exit codes, docker logs, docker inspect, docker exec, and an app listening on 127.0.0.1.</description>
+      <link>https://containers.bradpenney.io/day_one/app/debugging/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/app/debugging/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Writing Your First Dockerfile</title>
+      
+      
+      
+      
+        
+      
+      <description>A working Dockerfile for an existing app, line by line: a small official base image, layer order that keeps rebuilds fast, a .dockerignore, and a non-root user.</description>
+      <link>https://containers.bradpenney.io/day_one/app/first_dockerfile/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/app/first_dockerfile/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Sharing It With Your Team</title>
+      
+      
+      
+      
+        
+      
+      <description>Share a container image through a registry: name and tag it, log in with a token, push and pull, and pin the exact image by digest rather than by a tag that can move.</description>
+      <link>https://containers.bradpenney.io/day_one/app/sharing_with_your_team/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/app/sharing_with_your_team/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Finding the Seams: How to Scope a Microservice</title>
+      
+      
+      
+      
+        
+      
+      <description>Four signals for judging whether part of a monolith is a real service boundary or only a folder, and the distributed monolith that results from splitting along the wrong one.</description>
+      <link>https://containers.bradpenney.io/day_one/monolith/finding_the_seams/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/monolith/finding_the_seams/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Containerizing the First Slice</title>
+      
+      
+      
+      
+        
+      
+      <description>Move one validated piece of a monolith into its own container, run it beside the monolith, secure the calls between them, and prove it behaves the same before cutting over.</description>
+      <link>https://containers.bradpenney.io/day_one/monolith/first_slice/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/monolith/first_slice/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Living With a Partial Migration</title>
+      
+      
+      
+      
+        
+      
+      <description>Operating a monolith and its extracted services together for the long term: a service map, pinned versions, timeouts and credentials on every call, and knowing when to stop.</description>
+      <link>https://containers.bradpenney.io/day_one/monolith/living_with_partial_migration/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/monolith/living_with_partial_migration/</guid>
+      
+    </item>
+    
+    <item>
+      <title>Why the Monolith Has to Move</title>
+      
+      
+      
+      
+        
+      
+      <description>Why &#39;get the monolith off VMs&#39; is two separate requests, what containerizing it unchanged solves and what it leaves untouched, and how to tell which request you have.</description>
+      <link>https://containers.bradpenney.io/day_one/monolith/why_it_has_to_move/</link>
+      <pubDate>Tue, 22 Dec 2026 01:07:52 -0400</pubDate>
+      <source url="https://containers.bradpenney.io/feed_rss_updated.xml">Exploring Containers</source>
+      
+      <guid isPermaLink="true">https://containers.bradpenney.io/day_one/monolith/why_it_has_to_move/</guid>
+      
+    </item>
+    
+  </channel>
+</rss>

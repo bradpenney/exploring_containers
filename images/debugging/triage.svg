@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580" role="img" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif">
+<title>Triage for a misbehaving container. Does docker ps show it Up? No, it exited: run docker ps -a and read the exit code. Exit 1 means the app crashed, and docker logs has the traceback; exit 137 means it was killed from outside, so check docker inspect for OOMKilled. Yes, but nothing responds: what does curl get? A reset or empty reply means the app is bound to 127.0.0.1, so fix the listen address; refused outright means no or the wrong -p mapping, so check the PORTS column; still unclear, docker exec -it into a shell and look from the inside.</title>
+<defs><radialGradient id="eball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#cbd5e0"/><stop offset="1" stop-color="#4a5568"/></radialGradient><radialGradient id="vball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff7e0"/><stop offset="0.45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></radialGradient><radialGradient id="core" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#e2e8f0"/><stop offset="0.45" stop-color="#718096"/><stop offset="1" stop-color="#1a202c"/></radialGradient><radialGradient id="silverball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#c0c6cf"/><stop offset="1" stop-color="#5a6270"/></radialGradient><radialGradient id="copperball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#ffd2b0"/><stop offset="0.45" stop-color="#c8733c"/><stop offset="1" stop-color="#5e2b10"/></radialGradient><radialGradient id="goldball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.45" stop-color="#e6b422"/><stop offset="1" stop-color="#7a5a00"/></radialGradient><radialGradient id="alball" cx="35%" cy="32%" r="70%"><stop offset="0" stop-color="#f0f6ff"/><stop offset="0.45" stop-color="#a8b8cc"/><stop offset="1" stop-color="#4a5868"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#f59e0b" stop-opacity="0.55"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient><linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3748" stop-opacity="0.45"/><stop offset="1" stop-color="#1a202c" stop-opacity="0.15"/></linearGradient><linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="0.55" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.35"/></linearGradient><filter id="softglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b"/></marker></defs>
+<rect x="15" y="15" width="870" height="550" rx="14" fill="url(#panel)" stroke="#4a5568" stroke-opacity="0.6"/>
+<text x="450.0" y="48.0" font-size="16" fill="#fbbf24" text-anchor="middle" font-weight="bold">Container misbehaving? First decide which failure mode you have</text>
+<rect x="355" y="76" width="190" height="40" rx="10" fill="#fc8181" fill-opacity="0.15" stroke="#fc8181" stroke-width="2"/>
+<text x="450.0" y="101.0" font-size="12" fill="#fc8181" text-anchor="middle" font-weight="bold">Container misbehaving</text>
+<line x1="450.0" y1="118.0" x2="450.0" y2="132.0" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M450,130 L570,176 L450,222 L330,176 Z" fill="#553f12" stroke="#d69e2e" stroke-width="2"/>
+<text x="450.0" y="172.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">docker ps</text>
+<text x="450.0" y="188.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">shows it Up?</text>
+<path d="M330,176 C250,176 250,230 250,252" fill="none" stroke="#fc8181" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text paint-order="stroke" stroke="#252c39" stroke-width="5" stroke-linejoin="round" x="285.0" y="166.0" font-size="11" fill="#fc8181" text-anchor="middle" font-weight="bold">no: Exited</text>
+<rect x="150" y="256" width="200" height="56" rx="10" fill="#fc8181" fill-opacity="0.15" stroke="#fc8181" stroke-width="2"/>
+<text x="250.0" y="279.0" font-size="13" fill="#fc8181" text-anchor="middle" font-weight="bold">docker ps -a</text>
+<text x="250.0" y="298.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">read the exit code</text>
+<path d="M250,314 C250,340 145,330 145,366" fill="none" stroke="#fc8181" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="370" width="210" height="72" rx="10" fill="#fc8181" fill-opacity="0.1" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="145.0" y="392.0" font-size="13" fill="#fc8181" text-anchor="middle" font-weight="bold">Exit 1</text>
+<text x="145.0" y="411.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">the app crashed:</text>
+<text x="145.0" y="428.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">docker logs has the traceback</text>
+<path d="M250,314 C250,340 375,330 375,366" fill="none" stroke="#fc8181" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="270" y="370" width="210" height="72" rx="10" fill="#fc8181" fill-opacity="0.1" stroke="#fc8181" stroke-width="2"/>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="375.0" y="392.0" font-size="13" fill="#fc8181" text-anchor="middle" font-weight="bold">Exit 137</text>
+<text x="375.0" y="411.0" font-size="11" fill="#e6e6e6" text-anchor="middle" font-weight="normal">killed from outside:</text>
+<text x="375.0" y="428.0" font-size="11" fill="#a0aec0" text-anchor="middle" font-weight="normal" font-style="italic">docker inspect: OOMKilled?</text>
+<path d="M570,176 C700,176 700,220 700,252" fill="none" stroke="#d69e2e" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text paint-order="stroke" stroke="#252c39" stroke-width="5" stroke-linejoin="round" x="640.0" y="166.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">yes, but nothing responds</text>
+<path d="M700,256 L800,300 L700,344 L600,300 Z" fill="#553f12" stroke="#d69e2e" stroke-width="2"/>
+<text x="700.0" y="296.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">What does</text>
+<text x="700.0" y="312.0" font-size="11" fill="#d69e2e" text-anchor="middle" font-weight="bold">curl get?</text>
+<path d="M600,300 C560,300 545,320 545,340" fill="none" stroke="#718096" stroke-width="2.5"/>
+<line x1="545" y1="340" x2="545" y2="508" stroke="#718096" stroke-width="2.5"/>
+<line x1="545.0" y1="382.0" x2="566.0" y2="382.0" stroke="#4299e1" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="570" y="356" width="290" height="56" rx="10" fill="#4299e1" fill-opacity="0.12" stroke="#4299e1" stroke-width="2"/>
+<text x="586.0" y="373.0" font-size="10" fill="#4299e1" text-anchor="start" font-weight="bold" font-style="italic">reset / empty reply</text>
+<text x="586.0" y="391.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="bold">App bound to 127.0.0.1</text>
+<text x="586.0" y="406.0" font-size="10" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">fix the listen address</text>
+<line x1="545.0" y1="446.0" x2="566.0" y2="446.0" stroke="#4299e1" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="570" y="420" width="290" height="56" rx="10" fill="#4299e1" fill-opacity="0.12" stroke="#4299e1" stroke-width="2"/>
+<text x="586.0" y="437.0" font-size="10" fill="#4299e1" text-anchor="start" font-weight="bold" font-style="italic">refused outright</text>
+<text x="586.0" y="455.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="bold">No or wrong -p mapping</text>
+<text x="586.0" y="470.0" font-size="10" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">check the PORTS column</text>
+<line x1="545.0" y1="510.0" x2="566.0" y2="510.0" stroke="#9f7aea" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="570" y="484" width="290" height="56" rx="10" fill="#9f7aea" fill-opacity="0.12" stroke="#9f7aea" stroke-width="2"/>
+<text x="586.0" y="501.0" font-size="10" fill="#9f7aea" text-anchor="start" font-weight="bold" font-style="italic">still unclear</text>
+<text font-family="JetBrains Mono, Consolas, monospace" xml:space="preserve" x="586.0" y="519.0" font-size="12" fill="#e6e6e6" text-anchor="start" font-weight="bold">docker exec -it … sh</text>
+<text x="586.0" y="534.0" font-size="10" fill="#a0aec0" text-anchor="start" font-weight="normal" font-style="italic">look from the inside</text>
+</svg>
